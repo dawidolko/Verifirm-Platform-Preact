@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0 (2026-12-02)
+
+Review of the 0.2.0 work and a full rebuild of the front end.
+
+### Fixed in the Worker and the validators
+
+- VIES answers with a service error code (for example `MS_MAX_CONCURRENT_REQ`) were reported as an invalid VAT number; they are now an unavailable register.
+- A NIP that is missing from the VAT white list was ignored by the verdict and could produce "All clear"; it is now a warning.
+- The all-zero NIP passed the checksum; it is rejected.
+- A sole trader's home address (`residenceAddress`) could be returned; it is returned only for entities with a KRS number. Board members, partners and representatives are never read.
+- The rate-limit map grew without bound; it is now pruned and capped. Over-long input is rejected before any upstream call, and an invalid search term is no longer echoed back.
+- Registers are queried in parallel (previously one after another), with an 8 s timeout and no redirects; KRS falls back to the register of associations; adapters rewritten without duplication.
+- Worker observability is switched off in `wrangler.toml`; `X-Content-Type-Options` and `Cache-Control: no-store` are set on every API answer.
+
+### New
+
+- Prerendered static pages (Preact + preact-render-to-string, hydrated in the browser) for seven pages in two languages; Polish at `/`, English at `/en/`, English slugs for both, redirect pages for old Polish slugs.
+- Hero with a CC0 photograph of Warsaw's business district (AVIF, WebP, JPEG in three widths), a search widget, an example verdict stamp and four live tiles from a real GLEIF snapshot.
+- Browser-direct mode: without a Worker the page queries the VAT white list, KRS and GLEIF straight from the browser and labels VIES and CEIDG "not connected"; the "API not connected yet" state is always visible.
+- Sections with widgets, section sidebar with scroll-spy, paginated Examples page (state in the URL), FAQ, source status, image credits, accessibility statement, next-steps strips, back to top.
+- Reveal-on-scroll, count-up tiles, stamp animation and cross-document view transitions, all off under `prefers-reduced-motion`.
+- Daily data job `scripts/fetch/gleif-stats.mjs` and the scheduled workflow `refresh-data.yml`; stale snapshots are labelled.
+- Strict Content-Security-Policy meta (no inline script except one hashed theme script, no `unsafe-eval`), `og-default.png`, generated sitemap with hreflang, `llms.txt`.
+- Tests: Worker hardening, routes and language coverage, and an e2e suite (axe on every page, language and theme; overflow 320-1440 px; crawl; redirects; hreflang; menu focus trap; pagination; direct lookup).
+
+### Changed
+
+- Vanilla Extract removed in favour of one plain CSS file; the stack is Preact, Vite and Hono.
+
 ## 0.2.0 (2026-12-01)
 
 - Implemented the Hono Cloudflare Worker (`worker/src/`) for KRS, Ministry of Finance VAT white list, EU VIES, GLEIF LEI and optional CEIDG (`CEIDG_API_TOKEN`), with per-IP rate limiting, strict CORS, verdict calculation and zero logging of queries or personal data.

@@ -1,3 +1,4 @@
 # data
 
-Snapshots written by the jobs in `scripts/fetch/` (JSON), committed so the site builds without calling any API.
+- `gleif-poland.json`: snapshot from `scripts/fetch/gleif-stats.mjs` (GLEIF, CC0), refreshed daily by `refresh-data.yml`.
+- `credits.json`: image credits shown on the Sources page and copied to `dist/credits.json`.

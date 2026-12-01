@@ -1,0 +1,10 @@
+{
+  "name": "Verifirm",
+  "short_name": "Verifirm",
+  "description": "Check a company before you pay it.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f5f1e8",
+  "theme_color": "#0f1f1a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

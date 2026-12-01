@@ -2,9 +2,13 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-01)
+## State (2026-12-02, v0.3.0)
 
-The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, strict client-side identifier and bank account checksum validators (NIP, KRS, REGON, EU VAT, LEI, Polish NRB/IBAN), Hono Cloudflare Worker (`worker/src/` for KRS, MF VAT white list, VIES, GLEIF and optional `CEIDG_API_TOKEN`, zero logging), accessibility panel (`public/a11y/`), SEO files (`robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.svg`), README banner and screenshots, GitHub Pages deploy workflow, unit tests and Playwright + axe WCAG 2.2 AA tests are implemented and passing. Live on `https://verifirm.dawidolko.pl` via GitHub Pages with HTTPS enforced. Remaining: Worker deployment by the owner (`wrangler deploy` + `CEIDG_API_TOKEN` secret + `VITE_API_URL`), optional `PATRONITE_URL`, and `v0.2.0` release tag.
+Reviewed and rebuilt. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.
+
+Owner actions left: deploy the Worker (`cd worker && npx wrangler deploy`), set the `CEIDG_API_TOKEN` Worker secret, set `VITE_WORKER_URL` for the build (or the constant in `src/lib/config.ts`), give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
+
+Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
 
 ## Rules
 
@@ -38,7 +42,7 @@ The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, stri
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
-- [ ] **Patronite.** Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
+- [ ] **Patronite.** (owner) Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
 
 ### 4. Publication
 

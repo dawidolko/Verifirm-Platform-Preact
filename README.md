@@ -1,79 +1,79 @@
 <p align="center">
-  <a href="https://verifirm.dawidolko.pl/"><img src="public/og-image.svg" alt="Verifirm — Check a company before you pay it: KRS, Polish VAT white list, VIES, GLEIF and CEIDG" width="100%"></a>
+  <img src="docs/readme/banner.webp" alt="Verifirm: check a company before you pay it" width="100%">
 </p>
 
 # Verifirm
 
-> 🔎 **Check a company before you pay it**
-
-**Verifirm** answers the questions to ask before paying an invoice or signing a contract with a company you do not know. Does it exist and is it active, is its VAT number valid, and is the bank account on the invoice on the Polish VAT white list. One search brings official registers together with a direct link to each source — live, with zero logging.
+**Check a company before you pay it.** One search across KRS, the Polish VAT white list, EU VIES, GLEIF LEI and CEIDG, with a plain verdict (all clear, check this, stop, no confirmed match) and a link to every register.
 
 [![Deploy](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml)
-![Preact](https://img.shields.io/badge/Preact-10-673ab8)
-![Hono Worker](https://img.shields.io/badge/Hono-Cloudflare%20Workers-2f3b52)
-![Vanilla Extract](https://img.shields.io/badge/Vanilla%20Extract-CSS-2f3b52)
-![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2-AA-16A34A)
+![WCAG 2.2 AA](https://img.shields.io/badge/WCAG-2.2%20AA%20tested-16A34A)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**[Live site](https://verifirm.dawidolko.pl/)** · [Screenshots](#️-screenshots) · [Getting started](#-getting-started)
+**[Live site](https://verifirm.dawidolko.pl/)** · [Polish](https://verifirm.dawidolko.pl/) · [English](https://verifirm.dawidolko.pl/en/) · [Sponsor](https://github.com/sponsors/dawidolko)
 
----
+## Screenshots
 
-## 🎯 Features
+| Home, light                                        | Home, dark                                       |
+| -------------------------------------------------- | ------------------------------------------------ |
+| ![Home, light](docs/readme/home-desktop-light.png) | ![Home, dark](docs/readme/home-desktop-dark.png) |
 
-- **One search** with automatic format detection and official checksum validation: NIP, KRS, REGON (9/14), EU VAT, ISO 17442 LEI
-- **Bank account check**: Polish NRB/IBAN MOD 97 check plus live VAT white list verification via the Worker
-- **Verdict stamp & company card**: transparent `All clear` / `Check this` / `Stop` verdict, company details, change timeline and direct links to every register
-- **Private by design**: lookups are live and nothing is logged or stored
-- **Bilingual & accessible**: Polish and English, light and dark themes, sticky section sidebar, mobile menu drawer, WCAG 2.2 AA verified with axe-core
+| Examples (mobile, light)                                      | Registers (mobile, dark)                                       |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Examples on a phone](docs/readme/examples-mobile-light.png) | ![Registers on a phone](docs/readme/registers-mobile-dark.png) |
 
----
+## Features
 
-## 🖼️ Screenshots
+- One field for NIP, KRS, REGON, EU VAT or LEI with live checksum validation in the browser, plus an optional bank account checked against the VAT white list.
+- Verdict stamp, company card, per-register findings with official links, change timeline.
+- Works without a server: the browser asks the VAT white list, KRS and GLEIF directly; VIES and CEIDG need the Worker and are labelled "not connected yet".
+- Pages: home, how it works, registers, twelve example verdicts (paginated), sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.
+- Private by design: no cookies, no analytics, no stored queries, no profiles of people.
+- Section sidebar with scroll-spy, mobile drawer with focus trap, light and dark themes, reduced-motion support.
 
-| Home page — light theme                                          | Home page — dark theme                                         |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Verifirm home page in light theme](docs/readme/home-light.png) | ![Verifirm home page in dark theme](docs/readme/home-dark.png) |
+## Stack
 
----
+Preact, Vite, prerendered static HTML (preact-render-to-string), plain CSS, Hono on Cloudflare Workers (`worker/`), Vitest, Playwright and axe-core.
 
-## 📡 Data Sources
-
-| Source                                   | What it gives                           | Access               | Terms                     |
-| ---------------------------------------- | --------------------------------------- | -------------------- | ------------------------- |
-| KRS API (Ministry of Justice)            | Company register extracts               | Public, no key       | Public register           |
-| VAT white list API (Ministry of Finance) | VAT status and registered bank accounts | Public, daily limits | Public register           |
-| VIES (European Commission)               | EU VAT number validation                | Public, no key       | European Commission terms |
-| GLEIF API                                | Legal Entity Identifiers worldwide      | Public, no key       | CC0                       |
-| CEIDG API                                | Sole traders in Poland                  | `CEIDG_API_TOKEN`    | Public register           |
-
----
-
-## 🛠️ Getting Started
+## Getting started
 
 ```bash
 npm install
-npm run verify
-npm run test:e2e
+npm run verify        # secrets, types, lint, format, unit tests, build
+npm run test:e2e      # axe, overflow, crawl, menu, pagination, lookup (needs dist/)
+npm run fetch:data    # refresh data/gleif-poland.json
 ```
 
-To connect the Cloudflare Worker (`worker/`), deploy with `wrangler deploy`, set `CEIDG_API_TOKEN` as a Worker secret if desired, and set `VITE_API_URL` for the front end.
+Connect the Worker: `cd worker && npx wrangler deploy`, set the `CEIDG_API_TOKEN` secret if you have a key, then build with `VITE_WORKER_URL=https://<worker-url>`.
 
----
+## Data sources
 
-## 🔗 Related Projects
+| Source                               | Gives                             | Access                            |
+| ------------------------------------ | --------------------------------- | --------------------------------- |
+| KRS (Ministry of Justice)            | Entity, legal form, seat, capital | Open API, direct from the browser |
+| VAT white list (Ministry of Finance) | VAT status, registered accounts   | Open API, direct from the browser |
+| VIES (European Commission)           | EU VAT validity                   | Worker only (no CORS)             |
+| GLEIF                                | LEI records, daily snapshot       | CC0, direct from the browser      |
+| CEIDG                                | Sole traders                      | Worker and `CEIDG_API_TOKEN`      |
 
-- **[Rollcall](https://rollcall.dawidolko.pl)**: how representatives vote
-- **[Ratepulse](https://ratepulse.dawidolko.pl)**: currencies and gold
+The hero photograph is CC0 (Wikimedia Commons, Cybularny), see `data/credits.json`.
 
-## 💖 Support
+## Accessibility
 
-Verifirm is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+axe-core runs with WCAG 2.2 AA rules on every page, language and theme, plus overflow checks from 320 to 1440 px. The accessibility panel is a reading aid, not proof of compliance.
 
-## 📄 License
+## Project structure
 
-MIT, see [LICENSE](LICENSE). Data belongs to its respective official public registers.
+`src/` app, `worker/` edge API, `scripts/` build and data jobs, `data/` snapshots and credits, `tests/`, `.docs/` plans and TODO.
 
-## 👨‍💻 Author
+## Support
 
-**Dawid Olko**: [dawidolko.pl](https://dawidolko.pl) · [GitHub](https://github.com/dawidolko)
+[GitHub Sponsors](https://github.com/sponsors/dawidolko). A Patronite link is added when the address is known.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Data belongs to the official registers.
+
+## Author
+
+**Dawid Olko**: [dawidolko.pl](https://dawidolko.pl)
