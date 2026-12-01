@@ -1,26 +1,41 @@
+<p align="center">
+  <a href="https://verifirm.dawidolko.pl/"><img src="public/og-image.svg" alt="Verifirm — Check a company before you pay it: KRS, Polish VAT white list, VIES, GLEIF and CEIDG" width="100%"></a>
+</p>
+
 # Verifirm
 
 > 🔎 **Check a company before you pay it**
 
-Verifirm answers the questions to ask before paying an invoice or signing a contract with a company you do not know. Does it exist and is it active, who is on its board, is its VAT number valid, and is the bank account on the invoice the one it registered with the tax office. One search brings the answers from the official registers together, with a link to each source.
+**Verifirm** answers the questions to ask before paying an invoice or signing a contract with a company you do not know. Does it exist and is it active, is its VAT number valid, and is the bank account on the invoice on the Polish VAT white list. One search brings official registers together with a direct link to each source — live, with zero logging.
 
-![Status](https://img.shields.io/badge/status-planning-orange) ![Version](https://img.shields.io/badge/version-0.1.0-blue) ![Preact](https://img.shields.io/badge/Preact-2f3b52) ![Hono on Cloudflare Workers](https://img.shields.io/badge/Hono_on_Cloudflare_Workers-2f3b52) ![License](https://img.shields.io/badge/License-MIT-green)
+[![Deploy](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml)
+![Preact](https://img.shields.io/badge/Preact-10-673ab8)
+![Hono Worker](https://img.shields.io/badge/Hono-Cloudflare%20Workers-2f3b52)
+![Vanilla Extract](https://img.shields.io/badge/Vanilla%20Extract-CSS-2f3b52)
+![WCAG 2.2 AA](https://img.shields.io/badge/WCAG%202.2-AA-16A34A)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-**Status:** planning. This release (v0.1.0) holds the plan, the structure and the data sources; the application is built in the next releases. Planned address: [verifirm.dawidolko.pl](https://verifirm.dawidolko.pl).
+**[Live site](https://verifirm.dawidolko.pl/)** · [Screenshots](#️-screenshots) · [Getting started](#-getting-started)
 
 ---
 
-## 🎯 Planned Features
+## 🎯 Features
 
-- **One search** by NIP, KRS, REGON, EU VAT number or LEI
-- **Account check**: is the bank account on the invoice on the Polish VAT white list for that company
-- **Company card**: status, address, board and representation rules, share capital and recent changes
-- **EU VAT check** for companies from any EU country (VIES)
-- **Private by design**: lookups are live and nothing is stored; no profile of any person is built
+- **One search** with automatic format detection and official checksum validation: NIP, KRS, REGON (9/14), EU VAT, ISO 17442 LEI
+- **Bank account check**: Polish NRB/IBAN MOD 97 check plus live VAT white list verification via the Worker
+- **Verdict stamp & company card**: transparent `All clear` / `Check this` / `Stop` verdict, company details, change timeline and direct links to every register
+- **Private by design**: lookups are live and nothing is logged or stored
+- **Bilingual & accessible**: Polish and English, light and dark themes, sticky section sidebar, mobile menu drawer, WCAG 2.2 AA verified with axe-core
 
-## 🌍 Poland First, Then Everywhere
+---
 
-Polish registers are read in full. Any EU company can be checked through VIES, and companies worldwide through the LEI register.
+## 🖼️ Screenshots
+
+| Home page — light theme                                          | Home page — dark theme                                         |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Verifirm home page in light theme](docs/readme/home-light.png) | ![Verifirm home page in dark theme](docs/readme/home-dark.png) |
+
+---
 
 ## 📡 Data Sources
 
@@ -30,58 +45,21 @@ Polish registers are read in full. Any EU company can be checked through VIES, a
 | VAT white list API (Ministry of Finance) | VAT status and registered bank accounts | Public, daily limits | Public register           |
 | VIES (European Commission)               | EU VAT number validation                | Public, no key       | European Commission terms |
 | GLEIF API                                | Legal Entity Identifiers worldwide      | Public, no key       | CC0                       |
-| CEIDG API                                | Sole traders in Poland                  | Free token           | Public register           |
+| CEIDG API                                | Sole traders in Poland                  | `CEIDG_API_TOKEN`    | Public register           |
 
-Data refresh: **live, on each search**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
+---
 
-The jobs read these keys from the environment (GitHub Actions secrets and Worker secrets). Their names are in `.env.example`; no value is ever committed.
+## 🛠️ Getting Started
 
-- `CEIDG_API_TOKEN`
-
-## 🏗️ Architecture
-
-The registers do not allow calls from a browser, so a Cloudflare Worker queries them, applies rate limits and returns one combined answer. It caches answers for a short time and logs no search terms and no personal data.
-
-## 🛠️ Technology Stack
-
-| Area      | Choice                                                         |
-| --------- | -------------------------------------------------------------- |
-| Front end | Preact with Vite, TypeScript                                   |
-| Edge API  | Hono on Cloudflare Workers (free plan)                         |
-| Styling   | Vanilla Extract                                                |
-| Hosting   | GitHub Pages for the front end, Cloudflare Workers for the API |
-
-## 🎨 Design
-
-A trust check: a calm document layout, a big verdict stamp (all clear, check this, stop) and a timeline of the company's changes.
-
-## 📁 Project Structure
-
-```
-Verifirm-Platform-Preact/
-├── .docs/                 Architecture, data sources and roadmap notes
-├── .github/FUNDING.yml    GitHub Sponsors button
-├── data/                  Static reference snapshots (JSON), committed
-├── docs/readme/           Banner and screenshots for this README
-├── lang/                  pl.json and en.json, every visible string
-├── public/                Static files served as they are
-├── scripts/fetch/         Scheduled jobs that warm the cache and build snapshots
-├── src/                   The front end
-├── worker/                The edge API: proxy, cache and rate limits for the keyed sources
-├── .env.example           Names of the keys (values live in the Worker's secrets)
-├── AGENTS.md              Rules for coding agents working in this repository
-├── CHANGELOG.md
-├── CNAME                  verifirm.dawidolko.pl
-└── LICENSE
+```bash
+npm install
+npm run verify
+npm run test:e2e
 ```
 
-## 🗺️ Roadmap
+To connect the Cloudflare Worker (`worker/`), deploy with `wrangler deploy`, set `CEIDG_API_TOKEN` as a Worker secret if desired, and set `VITE_API_URL` for the front end.
 
-- [x] **v0.1.0**: plan, data sources, structure
-- [ ] **v0.2.0**: data jobs and the first snapshots in `data/`
-- [ ] **v0.3.0**: the main screens in Polish and English
-- [ ] **v0.4.0**: accessibility pass, tests, SEO
-- [ ] **v1.0.0**: public launch at [verifirm.dawidolko.pl](https://verifirm.dawidolko.pl)
+---
 
 ## 🔗 Related Projects
 
@@ -90,11 +68,11 @@ Verifirm-Platform-Preact/
 
 ## 💖 Support
 
-Verifirm will be free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
+Verifirm is free, without ads and without tracking. If you want to help keep it running, you can support the work through [GitHub Sponsors](https://github.com/sponsors/dawidolko).
 
 ## 📄 License
 
-MIT, see [LICENSE](LICENSE). The data belongs to its sources and is used under their terms listed above.
+MIT, see [LICENSE](LICENSE). Data belongs to its respective official public registers.
 
 ## 👨‍💻 Author
 

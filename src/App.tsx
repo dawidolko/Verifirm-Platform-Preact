@@ -252,264 +252,284 @@ export function App() {
         </div>
       </header>
 
-      <main id="main" class={styles.container}>
-        <section class="section">
-          <p class="eyebrow">{t(locale, 'hero.eyebrow')}</p>
-          <h1>{t(locale, 'hero.title')}</h1>
-          <p class="lead">{t(locale, 'hero.lead')}</p>
-        </section>
+      <div class={`${styles.container} page-grid`}>
+        <aside class="page-sidebar" aria-label={t(locale, 'sidebar.title')}>
+          <p class="sidebar-heading">{t(locale, 'sidebar.title')}</p>
+          <ul class="sidebar-links">
+            <li>
+              <a href="#verify">{t(locale, 'nav.search')}</a>
+            </li>
+            <li>
+              <a href="#registers">{t(locale, 'nav.sources')}</a>
+            </li>
+            <li>
+              <a href="#privacy">{t(locale, 'sidebar.privacy')}</a>
+            </li>
+            <li>
+              <a href="#support">{t(locale, 'nav.support')}</a>
+            </li>
+          </ul>
+        </aside>
 
-        <section id="verify" class="section card" aria-labelledby="form-heading">
-          <h2 id="form-heading">{t(locale, 'form.title')}</h2>
-          <form onSubmit={onSubmit} noValidate>
-            <div class="form-grid">
-              <div class="field">
-                <label for="company-id">{t(locale, 'form.identifierLabel')}</label>
-                <input
-                  id="company-id"
-                  name="q"
-                  type="text"
-                  value={query}
-                  placeholder={t(locale, 'form.identifierPlaceholder')}
-                  aria-describedby="company-id-hint"
-                  autocomplete="off"
-                  onInput={(event) => {
-                    setQuery((event.currentTarget as HTMLInputElement).value);
-                    setSubmittedOffline(false);
-                  }}
-                />
-                <p id="company-id-hint" class="hint">
-                  {t(locale, 'form.identifierHint')}
-                </p>
-              </div>
-
-              <div class="field">
-                <label for="bank-account">{t(locale, 'form.accountLabel')}</label>
-                <input
-                  id="bank-account"
-                  name="account"
-                  type="text"
-                  value={account}
-                  placeholder={t(locale, 'form.accountPlaceholder')}
-                  aria-describedby="bank-account-hint"
-                  autocomplete="off"
-                  onInput={(event) => {
-                    setAccount((event.currentTarget as HTMLInputElement).value);
-                    setSubmittedOffline(false);
-                  }}
-                />
-                <p id="bank-account-hint" class="hint">
-                  {t(locale, 'form.accountHint')}
-                </p>
-              </div>
-            </div>
-
-            {parsedId && (
-              <div class="status-line" aria-live="polite">
-                <span>
-                  {t(locale, 'validation.detected', {
-                    kind: t(locale, `kind.${parsedId.kind}` as MessageKey),
-                    value: parsedId.normalized,
-                  })}
-                </span>
-                <span class={parsedId.valid ? 'badge badge-ok' : 'badge badge-stop'}>
-                  {parsedId.valid
-                    ? t(locale, 'validation.validChecksum')
-                    : t(locale, 'validation.invalidChecksum')}
-                </span>
-              </div>
-            )}
-
-            {parsedAccount && (
-              <div class="status-line" aria-live="polite">
-                <span class={parsedAccount.valid ? 'badge badge-ok' : 'badge badge-stop'}>
-                  {parsedAccount.valid
-                    ? t(locale, 'validation.accountValid')
-                    : t(locale, 'validation.accountInvalid')}
-                </span>
-              </div>
-            )}
-
-            <div class="controls">
-              <button
-                type="submit"
-                class="btn"
-                disabled={
-                  loading || !parsedId?.valid || Boolean(parsedAccount && !parsedAccount.valid)
-                }
-              >
-                {loading ? t(locale, 'form.checking') : t(locale, 'form.submit')}
-              </button>
-              <button type="button" class="btn-secondary" onClick={onReset}>
-                {t(locale, 'form.reset')}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        {submittedOffline && (
-          <section class="section" aria-live="polite">
-            <div class={styles.verdictIncomplete}>
-              <h2 style="margin-bottom: 0.35rem;">{t(locale, 'api.notConnectedTitle')}</h2>
-              <p style="margin: 0;">{t(locale, 'api.notConnectedBody')}</p>
-            </div>
+        <main id="main">
+          <section class="section">
+            <p class="eyebrow">{t(locale, 'hero.eyebrow')}</p>
+            <h1>{t(locale, 'hero.title')}</h1>
+            <p class="lead">{t(locale, 'hero.lead')}</p>
           </section>
-        )}
 
-        {apiError && (
-          <section class="section" role="alert">
-            <div class={styles.verdictCheck}>
-              <p style="margin: 0;">{apiError}</p>
-            </div>
-          </section>
-        )}
-
-        {result && (
-          <section class="section" aria-live="polite">
-            <div class={verdictClass(result.verdict)}>
-              <h2 style="margin-bottom: 0.3rem;">
-                {t(locale, `verdict.${result.verdict}` as MessageKey)}
-              </h2>
-              <p style="margin: 0;">{t(locale, `verdict.${result.verdict}Sub` as MessageKey)}</p>
-            </div>
-
-            <div class="card" style="margin-bottom: 1.25rem;">
-              <h2>{t(locale, 'card.title')}</h2>
-              <dl class="meta-list">
-                {result.company.name && (
-                  <div>
-                    <dt>{t(locale, 'card.name')}</dt>
-                    <dd>{result.company.name}</dd>
-                  </div>
-                )}
-                {result.company.legalForm && (
-                  <div>
-                    <dt>{t(locale, 'card.legalForm')}</dt>
-                    <dd>{result.company.legalForm}</dd>
-                  </div>
-                )}
-                {result.company.vatStatus && (
-                  <div>
-                    <dt>{t(locale, 'card.vatStatus')}</dt>
-                    <dd>{result.company.vatStatus}</dd>
-                  </div>
-                )}
-                {result.company.address && (
-                  <div>
-                    <dt>{t(locale, 'card.address')}</dt>
-                    <dd>{result.company.address}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>{t(locale, 'card.bankAccount')}</dt>
-                  <dd>
-                    {result.company.bankAccountVerified === true
-                      ? t(locale, 'card.bankYes')
-                      : result.company.bankAccountVerified === false
-                        ? t(locale, 'card.bankNo')
-                        : t(locale, 'card.bankUnchecked')}
-                  </dd>
+          <section id="verify" class="section card" aria-labelledby="form-heading">
+            <h2 id="form-heading">{t(locale, 'form.title')}</h2>
+            <form onSubmit={onSubmit} noValidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="company-id">{t(locale, 'form.identifierLabel')}</label>
+                  <input
+                    id="company-id"
+                    name="q"
+                    type="text"
+                    value={query}
+                    placeholder={t(locale, 'form.identifierPlaceholder')}
+                    aria-describedby="company-id-hint"
+                    autocomplete="off"
+                    onInput={(event) => {
+                      setQuery((event.currentTarget as HTMLInputElement).value);
+                      setSubmittedOffline(false);
+                    }}
+                  />
+                  <p id="company-id-hint" class="hint">
+                    {t(locale, 'form.identifierHint')}
+                  </p>
                 </div>
-              </dl>
-              <p class="hint" style="margin-top: 0.9rem;">
-                {t(locale, 'card.checkedAt', { date: result.checkedAt })}
-              </p>
-            </div>
 
-            <div class="card">
-              <h2>{t(locale, 'timeline.title')}</h2>
-              {result.timeline.length > 0 ? (
-                <ul>
-                  {result.timeline.map((ev) => (
-                    <li key={`${ev.source}-${ev.date}-${ev.label}`}>
-                      <strong>{ev.date}</strong> — {ev.label} ({ev.source})
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p class="muted" style="margin: 0;">
-                  {t(locale, 'timeline.empty')}
+                <div class="field">
+                  <label for="bank-account">{t(locale, 'form.accountLabel')}</label>
+                  <input
+                    id="bank-account"
+                    name="account"
+                    type="text"
+                    value={account}
+                    placeholder={t(locale, 'form.accountPlaceholder')}
+                    aria-describedby="bank-account-hint"
+                    autocomplete="off"
+                    onInput={(event) => {
+                      setAccount((event.currentTarget as HTMLInputElement).value);
+                      setSubmittedOffline(false);
+                    }}
+                  />
+                  <p id="bank-account-hint" class="hint">
+                    {t(locale, 'form.accountHint')}
+                  </p>
+                </div>
+              </div>
+
+              {parsedId && (
+                <div class="status-line" aria-live="polite">
+                  <span>
+                    {t(locale, 'validation.detected', {
+                      kind: t(locale, `kind.${parsedId.kind}` as MessageKey),
+                      value: parsedId.normalized,
+                    })}
+                  </span>
+                  <span class={parsedId.valid ? 'badge badge-ok' : 'badge badge-stop'}>
+                    {parsedId.valid
+                      ? t(locale, 'validation.validChecksum')
+                      : t(locale, 'validation.invalidChecksum')}
+                  </span>
+                </div>
+              )}
+
+              {parsedAccount && (
+                <div class="status-line" aria-live="polite">
+                  <span class={parsedAccount.valid ? 'badge badge-ok' : 'badge badge-stop'}>
+                    {parsedAccount.valid
+                      ? t(locale, 'validation.accountValid')
+                      : t(locale, 'validation.accountInvalid')}
+                  </span>
+                </div>
+              )}
+
+              <div class="controls">
+                <button
+                  type="submit"
+                  class="btn"
+                  disabled={
+                    loading || !parsedId?.valid || Boolean(parsedAccount && !parsedAccount.valid)
+                  }
+                >
+                  {loading ? t(locale, 'form.checking') : t(locale, 'form.submit')}
+                </button>
+                <button type="button" class="btn-secondary" onClick={onReset}>
+                  {t(locale, 'form.reset')}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {submittedOffline && (
+            <section class="section" aria-live="polite">
+              <div class={styles.verdictIncomplete}>
+                <h2 style="margin-bottom: 0.35rem;">{t(locale, 'api.notConnectedTitle')}</h2>
+                <p style="margin: 0;">{t(locale, 'api.notConnectedBody')}</p>
+              </div>
+            </section>
+          )}
+
+          {apiError && (
+            <section class="section" role="alert">
+              <div class={styles.verdictCheck}>
+                <p style="margin: 0;">{apiError}</p>
+              </div>
+            </section>
+          )}
+
+          {result && (
+            <section class="section" aria-live="polite">
+              <div class={verdictClass(result.verdict)}>
+                <h2 style="margin-bottom: 0.3rem;">
+                  {t(locale, `verdict.${result.verdict}` as MessageKey)}
+                </h2>
+                <p style="margin: 0;">{t(locale, `verdict.${result.verdict}Sub` as MessageKey)}</p>
+              </div>
+
+              <div class="card" style="margin-bottom: 1.25rem;">
+                <h2>{t(locale, 'card.title')}</h2>
+                <dl class="meta-list">
+                  {result.company.name && (
+                    <div>
+                      <dt>{t(locale, 'card.name')}</dt>
+                      <dd>{result.company.name}</dd>
+                    </div>
+                  )}
+                  {result.company.legalForm && (
+                    <div>
+                      <dt>{t(locale, 'card.legalForm')}</dt>
+                      <dd>{result.company.legalForm}</dd>
+                    </div>
+                  )}
+                  {result.company.vatStatus && (
+                    <div>
+                      <dt>{t(locale, 'card.vatStatus')}</dt>
+                      <dd>{result.company.vatStatus}</dd>
+                    </div>
+                  )}
+                  {result.company.address && (
+                    <div>
+                      <dt>{t(locale, 'card.address')}</dt>
+                      <dd>{result.company.address}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>{t(locale, 'card.bankAccount')}</dt>
+                    <dd>
+                      {result.company.bankAccountVerified === true
+                        ? t(locale, 'card.bankYes')
+                        : result.company.bankAccountVerified === false
+                          ? t(locale, 'card.bankNo')
+                          : t(locale, 'card.bankUnchecked')}
+                    </dd>
+                  </div>
+                </dl>
+                <p class="hint" style="margin-top: 0.9rem;">
+                  {t(locale, 'card.checkedAt', { date: result.checkedAt })}
                 </p>
+              </div>
+
+              <div class="card">
+                <h2>{t(locale, 'timeline.title')}</h2>
+                {result.timeline.length > 0 ? (
+                  <ul>
+                    {result.timeline.map((ev) => (
+                      <li key={`${ev.source}-${ev.date}-${ev.label}`}>
+                        <strong>{ev.date}</strong> — {ev.label} ({ev.source})
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="muted" style="margin: 0;">
+                    {t(locale, 'timeline.empty')}
+                  </p>
+                )}
+              </div>
+            </section>
+          )}
+
+          <section id="registers" class="section" aria-labelledby="registers-heading">
+            <h2 id="registers-heading">{t(locale, 'registers.title')}</h2>
+            <p class="muted">{t(locale, 'registers.subtitle')}</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t(locale, 'registers.colSource')}</th>
+                    <th scope="col">{t(locale, 'registers.colScope')}</th>
+                    <th scope="col">{t(locale, 'registers.colAccess')}</th>
+                    <th scope="col">{t(locale, 'registers.colStatus')}</th>
+                    <th scope="col">{t(locale, 'registers.colLink')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SOURCES.map((row) => {
+                    const live = result?.registers.find((item) => item.source === row.id);
+                    const badge = live
+                      ? statusBadge(locale, live.status)
+                      : {
+                          cls: 'badge badge-muted',
+                          label: API_BASE
+                            ? t(locale, 'registers.statusReady')
+                            : t(locale, 'registers.statusNotConnected'),
+                        };
+                    return (
+                      <tr key={row.id}>
+                        <td>{t(locale, row.nameKey)}</td>
+                        <td>{t(locale, row.scopeKey)}</td>
+                        <td>{t(locale, row.accessKey)}</td>
+                        <td>
+                          <span class={badge.cls}>{badge.label}</span>
+                        </td>
+                        <td>
+                          <a
+                            href={live?.sourceUrl ?? row.url}
+                            rel="noopener noreferrer"
+                            target="_blank"
+                          >
+                            {t(locale, 'registers.open')} ↗
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="privacy" class="section notice-box" aria-labelledby="privacy-heading">
+            <h2 id="privacy-heading">{t(locale, 'privacy.title')}</h2>
+            <p style="margin: 0;">{t(locale, 'privacy.body')}</p>
+          </section>
+
+          <section id="support" class="section card" aria-labelledby="support-heading">
+            <h2 id="support-heading">{t(locale, 'support.title')}</h2>
+            <p class="muted">{t(locale, 'support.body')}</p>
+            <div class="controls">
+              <a class="btn" href={GITHUB_SPONSORS_URL} rel="noopener noreferrer" target="_blank">
+                {t(locale, 'support.githubSponsors')}
+              </a>
+              {PATRONITE_URL && (
+                <a
+                  class="btn-secondary"
+                  href={PATRONITE_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {t(locale, 'support.patronite')}
+                </a>
               )}
             </div>
           </section>
-        )}
-
-        <section id="registers" class="section" aria-labelledby="registers-heading">
-          <h2 id="registers-heading">{t(locale, 'registers.title')}</h2>
-          <p class="muted">{t(locale, 'registers.subtitle')}</p>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">{t(locale, 'registers.colSource')}</th>
-                  <th scope="col">{t(locale, 'registers.colScope')}</th>
-                  <th scope="col">{t(locale, 'registers.colAccess')}</th>
-                  <th scope="col">{t(locale, 'registers.colStatus')}</th>
-                  <th scope="col">{t(locale, 'registers.colLink')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SOURCES.map((row) => {
-                  const live = result?.registers.find((item) => item.source === row.id);
-                  const badge = live
-                    ? statusBadge(locale, live.status)
-                    : {
-                        cls: 'badge badge-muted',
-                        label: API_BASE
-                          ? t(locale, 'registers.statusReady')
-                          : t(locale, 'registers.statusNotConnected'),
-                      };
-                  return (
-                    <tr key={row.id}>
-                      <td>{t(locale, row.nameKey)}</td>
-                      <td>{t(locale, row.scopeKey)}</td>
-                      <td>{t(locale, row.accessKey)}</td>
-                      <td>
-                        <span class={badge.cls}>{badge.label}</span>
-                      </td>
-                      <td>
-                        <a
-                          href={live?.sourceUrl ?? row.url}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                        >
-                          {t(locale, 'registers.open')} ↗
-                        </a>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section notice-box" aria-labelledby="privacy-heading">
-          <h2 id="privacy-heading">{t(locale, 'privacy.title')}</h2>
-          <p style="margin: 0;">{t(locale, 'privacy.body')}</p>
-        </section>
-
-        <section id="support" class="section card" aria-labelledby="support-heading">
-          <h2 id="support-heading">{t(locale, 'support.title')}</h2>
-          <p class="muted">{t(locale, 'support.body')}</p>
-          <div class="controls">
-            <a class="btn" href={GITHUB_SPONSORS_URL} rel="noopener noreferrer" target="_blank">
-              {t(locale, 'support.githubSponsors')}
-            </a>
-            {PATRONITE_URL && (
-              <a
-                class="btn-secondary"
-                href={PATRONITE_URL}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {t(locale, 'support.patronite')}
-              </a>
-            )}
-          </div>
-        </section>
-      </main>
+        </main>
+      </div>
 
       <footer class="site-footer">
         <div class={`${styles.container} footer-inner`}>
