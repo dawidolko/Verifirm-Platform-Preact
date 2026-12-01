@@ -1,10 +1,21 @@
 /*
- * Official register API adapters for KRS (Ministry of Justice), Polish VAT White List (MF),
+ * Official register adapters for KRS (Ministry of Justice), the Polish VAT white list (MF),
  * EU VIES (European Commission), GLEIF LEI and CEIDG.
- * Never logs search terms, personal data or API tokens; skips CEIDG cleanly when unconfigured.
+ *
+ * Every URL is built from a fixed host plus an identifier that already passed checksum
+ * validation, so the code is not an open proxy and cannot be pointed at another host.
+ * Search terms, personal data and API tokens are never logged. Natural persons are never
+ * profiled: representatives, partners and home addresses are not read or returned.
+ * The same module runs inside the Worker and, for CORS-open registers, in the browser.
  */
 import type { ParsedAccount, ParsedIdentifier } from '../../src/lib/identifiers';
-import type { CompanySummary, CompanyTimelineEvent, RegisterFinding } from './types';
+import type {
+  CompanySummary,
+  CompanyTimelineEvent,
+  RegisterFinding,
+  RegisterKey,
+  RegisterStatus,
+} from './types';
 
 export interface RegisterEnv {
   CEIDG_API_TOKEN?: string;
@@ -16,38 +27,336 @@ export interface RegisterQueryOutput {
   timeline: CompanyTimelineEvent[];
 }
 
-type FetchLike = typeof fetch;
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+export interface RegisterQueryOptions {
+  fetchImpl?: typeof fetch;
+  skip?: readonly RegisterKey[];
+  timeoutMs?: number;
 }
 
-async function fetchJson(
-  fetchImpl: FetchLike,
+type Details = RegisterFinding['details'];
+type Json = Record<string, unknown>;
+
+interface Context {
+  company: CompanySummary;
+  account: ParsedAccount | null;
+  identifier: ParsedIdentifier;
+  env: RegisterEnv;
+  fetchImpl: typeof fetch;
+  timeoutMs: number;
+  checkedAt: string;
+  date: string;
+}
+
+interface Outcome {
+  finding: RegisterFinding;
+  patch?: Partial<CompanySummary>;
+  events?: CompanyTimelineEvent[];
+}
+
+const SOURCE_URLS: Record<RegisterKey, string> = {
+  krs: 'https://wyszukiwarka-krs.ms.gov.pl/',
+  vat_whitelist: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
+  vies: 'https://ec.europa.eu/taxation_customs/vies/',
+  gleif: 'https://search.gleif.org/',
+  ceidg: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
+};
+
+const ORDER: readonly RegisterKey[] = ['krs', 'vat_whitelist', 'vies', 'gleif', 'ceidg'];
+const MAX_TEXT = 240;
+
+function text(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === '---') return null;
+  return trimmed.slice(0, MAX_TEXT);
+}
+
+function record(value: unknown): Json {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {};
+}
+
+function isoFromPolishDate(value: unknown): string | null {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(typeof value === 'string' ? value : '');
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
+}
+
+function isoDate(value: unknown): string | null {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(typeof value === 'string' ? value : '');
+  return match ? match[1] : null;
+}
+
+function finding(
+  ctx: Context,
+  source: RegisterKey,
+  status: RegisterStatus,
+  summary: string,
+  details: Details = {},
+  sourceUrl: string = SOURCE_URLS[source],
+): RegisterFinding {
+  return { source, status, summary, sourceUrl, checkedAt: ctx.checkedAt, details };
+}
+
+async function getJson(
+  ctx: Context,
   url: string,
   headers: Record<string, string> = {},
-): Promise<{ ok: boolean; status: number; data: Record<string, unknown> | null }> {
-  const response = await fetchImpl(url, {
+): Promise<{ ok: boolean; status: number; data: Json }> {
+  const response = await ctx.fetchImpl(url, {
     headers: { Accept: 'application/json', ...headers },
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(ctx.timeoutMs),
+    redirect: 'error',
   });
-  if (!response.ok) {
-    return { ok: false, status: response.status, data: null };
+  if (!response.ok) return { ok: false, status: response.status, data: {} };
+  return { ok: true, status: response.status, data: record(await response.json()) };
+}
+
+function unavailable(ctx: Context, source: RegisterKey, httpStatus?: number): Outcome {
+  return {
+    finding: finding(
+      ctx,
+      source,
+      'error',
+      'upstream_unavailable',
+      httpStatus ? { httpStatus } : {},
+    ),
+  };
+}
+
+async function runVatWhitelist(ctx: Context): Promise<Outcome> {
+  const { company } = ctx;
+  const path = company.nip ? `nip/${company.nip}` : company.regon ? `regon/${company.regon}` : null;
+  if (!path) return unavailable(ctx, 'vat_whitelist');
+  const res = await getJson(ctx, `https://wl-api.mf.gov.pl/api/search/${path}?date=${ctx.date}`);
+  if (!res.ok) return unavailable(ctx, 'vat_whitelist', res.status);
+
+  const subject = record(record(res.data.result).subject);
+  if (Object.keys(subject).length === 0) {
+    return {
+      finding: finding(ctx, 'vat_whitelist', 'warning', 'not_on_vat_list', {}),
+      patch: { vatStatus: 'Niezarejestrowany' },
+    };
   }
-  const data = (await response.json()) as Record<string, unknown>;
-  return { ok: true, status: response.status, data };
+
+  const statusVat = text(subject.statusVat);
+  const accounts = Array.isArray(subject.accountNumbers) ? subject.accountNumbers.map(String) : [];
+  const verified = ctx.account && ctx.account.valid ? accounts.includes(ctx.account.nrb) : null;
+  const isLegalEntity = Boolean(text(subject.krs));
+  const address =
+    text(subject.workingAddress) ?? (isLegalEntity ? text(subject.residenceAddress) : null);
+  const registered = isoDate(subject.registrationLegalDate);
+
+  return {
+    finding: finding(
+      ctx,
+      'vat_whitelist',
+      statusVat === 'Czynny' ? 'ok' : 'warning',
+      statusVat ?? 'found',
+      {
+        statusVat,
+        registeredAccounts: accounts.length,
+        bankAccountVerified: verified,
+      },
+    ),
+    patch: {
+      name: text(subject.name),
+      nip: text(subject.nip),
+      krs: text(subject.krs),
+      regon: text(subject.regon),
+      address,
+      vatStatus: statusVat,
+      bankAccountVerified: verified,
+    },
+    events: registered
+      ? [{ date: registered, source: 'vat_whitelist', label: 'vat_registration' }]
+      : [],
+  };
+}
+
+async function runKrs(ctx: Context): Promise<Outcome> {
+  const krs = ctx.company.krs;
+  if (!krs) return unavailable(ctx, 'krs');
+  let res = await getJson(
+    ctx,
+    `https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/${krs}?rejestr=P&format=json`,
+  );
+  if (!res.ok && res.status === 404) {
+    res = await getJson(
+      ctx,
+      `https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/${krs}?rejestr=S&format=json`,
+    );
+  }
+  if (!res.ok && res.status === 404) {
+    return { finding: finding(ctx, 'krs', 'not_found', 'not_found', { httpStatus: 404 }) };
+  }
+  if (!res.ok) return unavailable(ctx, 'krs', res.status);
+
+  const odpis = record(res.data.odpis);
+  const header = record(odpis.naglowekA);
+  const section = record(record(odpis.dane).dzial1);
+  const subject = record(section.danePodmiotu);
+  const ids = record(subject.identyfikatory);
+  const home = record(section.siedzibaIAdres);
+  const addr = record(home.adres);
+  const capital = record(record(section.kapital).wysokoscKapitaluZakladowego);
+  const street = [text(addr.ulica), text(addr.nrDomu)].filter(Boolean).join(' ');
+  const city = [text(addr.kodPocztowy), text(addr.miejscowosc)].filter(Boolean).join(' ');
+  const address = [street, city].filter(Boolean).join(', ') || null;
+  const capitalValue = text(capital.wartosc);
+  const registered = isoFromPolishDate(header.dataRejestracjiWKRS);
+  const lastEntry = isoFromPolishDate(header.dataOstatniegoWpisu);
+  const events: CompanyTimelineEvent[] = [];
+  if (registered) events.push({ date: registered, source: 'krs', label: 'krs_registration' });
+  if (lastEntry) events.push({ date: lastEntry, source: 'krs', label: 'krs_last_entry' });
+
+  return {
+    finding: finding(ctx, 'krs', 'ok', 'active_in_krs', {
+      krs,
+      legalForm: text(subject.formaPrawna),
+    }),
+    patch: {
+      name: text(subject.nazwa),
+      legalForm: text(subject.formaPrawna),
+      status: 'active',
+      nip: text(ids.nip),
+      regon: text(ids.regon),
+      address,
+      shareCapital: capitalValue ? `${capitalValue} ${text(capital.waluta) ?? ''}`.trim() : null,
+    },
+    events,
+  };
+}
+
+async function runVies(ctx: Context): Promise<Outcome> {
+  const { identifier, company } = ctx;
+  const country = identifier.kind === 'eu_vat' ? identifier.countryCode : company.nip ? 'PL' : null;
+  const number = identifier.kind === 'eu_vat' ? identifier.vatNumber : company.nip;
+  if (!country || !number) return unavailable(ctx, 'vies');
+  const res = await getJson(
+    ctx,
+    `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${country}/vat/${number}`,
+  );
+  if (!res.ok) return unavailable(ctx, 'vies', res.status);
+  const userError = text(res.data.userError);
+  if (userError && userError !== 'VALID' && userError !== 'INVALID') {
+    return {
+      finding: finding(ctx, 'vies', 'error', 'upstream_unavailable', { userError }),
+    };
+  }
+  const valid = res.data.isValid === true;
+  return {
+    finding: finding(
+      ctx,
+      'vies',
+      valid ? 'ok' : 'warning',
+      valid ? 'eu_vat_valid' : 'eu_vat_invalid',
+      {
+        country,
+        valid,
+      },
+    ),
+    patch: valid ? { name: text(res.data.name), address: text(res.data.address) } : {},
+  };
+}
+
+async function runGleif(ctx: Context): Promise<Outcome> {
+  const lei = ctx.company.lei;
+  if (!lei) return unavailable(ctx, 'gleif');
+  const res = await getJson(ctx, `https://api.gleif.org/api/v1/lei-records/${lei}`);
+  if (!res.ok && res.status === 404) {
+    return { finding: finding(ctx, 'gleif', 'not_found', 'not_found', { httpStatus: 404 }) };
+  }
+  if (!res.ok) return unavailable(ctx, 'gleif', res.status);
+  const attributes = record(record(res.data.data).attributes);
+  const entity = record(attributes.entity);
+  const registration = record(attributes.registration);
+  const status = text(entity.status);
+  const legal = record(entity.legalAddress);
+  const lines = Array.isArray(legal.addressLines) ? legal.addressLines.map(String).slice(0, 2) : [];
+  const address =
+    [lines.join(' '), text(legal.postalCode), text(legal.city)].filter(Boolean).join(', ') || null;
+  const registered = isoDate(registration.initialRegistrationDate);
+  return {
+    finding: finding(
+      ctx,
+      'gleif',
+      status === 'ACTIVE' ? 'ok' : 'warning',
+      status ?? 'found',
+      { lei, status, registrationStatus: text(registration.status) },
+      `https://search.gleif.org/#/record/${lei}`,
+    ),
+    patch: {
+      name: text(record(entity.legalName).name),
+      status,
+      address,
+    },
+    events: registered ? [{ date: registered, source: 'gleif', label: 'lei_registration' }] : [],
+  };
+}
+
+async function runCeidg(ctx: Context): Promise<Outcome> {
+  const token = ctx.env.CEIDG_API_TOKEN;
+  if (!token) {
+    return { finding: finding(ctx, 'ceidg', 'not_connected', 'not_connected') };
+  }
+  const nip = ctx.company.nip;
+  if (!nip) return unavailable(ctx, 'ceidg');
+  const res = await getJson(ctx, `https://dane.biznes.gov.pl/api/ceidg/v2/firmy?nip=${nip}`, {
+    Authorization: `Bearer ${token}`,
+  });
+  if (!res.ok) return unavailable(ctx, 'ceidg', res.status);
+  const list = Array.isArray(res.data.firmy)
+    ? res.data.firmy
+    : Array.isArray(res.data.firma)
+      ? res.data.firma
+      : [];
+  const first = record(list[0]);
+  if (Object.keys(first).length === 0) {
+    return { finding: finding(ctx, 'ceidg', 'not_found', 'not_found') };
+  }
+  const status = text(first.status);
+  const level: RegisterStatus =
+    status === 'AKTYWNY' ? 'ok' : status === 'WYKRESLONY' ? 'danger' : 'warning';
+  return {
+    finding: finding(ctx, 'ceidg', level, status ?? 'found', { status }),
+    patch: { name: text(first.nazwa), status },
+  };
+}
+
+const RUNNERS: Record<RegisterKey, (ctx: Context) => Promise<Outcome>> = {
+  krs: runKrs,
+  vat_whitelist: runVatWhitelist,
+  vies: runVies,
+  gleif: runGleif,
+  ceidg: runCeidg,
+};
+
+function canRun(key: RegisterKey, ctx: Context): boolean {
+  const { company, identifier } = ctx;
+  if (key === 'krs') return Boolean(company.krs);
+  if (key === 'vat_whitelist') return Boolean(company.nip || company.regon);
+  if (key === 'vies') {
+    return identifier.kind === 'eu_vat' ? Boolean(identifier.vatNumber) : Boolean(company.nip);
+  }
+  if (key === 'gleif') return Boolean(company.lei);
+  return Boolean(company.nip);
+}
+
+function mergePatch(company: CompanySummary, patch: Partial<CompanySummary> | undefined): void {
+  if (!patch) return;
+  const target = company as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null || value === undefined) continue;
+    if (target[key] === null || target[key] === undefined) target[key] = value;
+  }
 }
 
 export async function queryRegisters(
   identifier: ParsedIdentifier,
   account: ParsedAccount | null,
   env: RegisterEnv,
-  fetchImpl: FetchLike = fetch,
+  options: RegisterQueryOptions = {},
 ): Promise<RegisterQueryOutput> {
-  const checkedAt = new Date().toISOString();
-  const date = todayIso();
-  const registers: RegisterFinding[] = [];
-  const timeline: CompanyTimelineEvent[] = [];
+  const skip = new Set(options.skip ?? []);
   const company: CompanySummary = {
     name: null,
     legalForm: null,
@@ -59,276 +368,47 @@ export async function queryRegisters(
     address: null,
     vatStatus: null,
     bankAccountVerified: null,
-    boardMembers: [],
     shareCapital: null,
   };
-
   if (identifier.kind === 'eu_vat' && identifier.countryCode === 'PL' && identifier.vatNumber) {
     company.nip = identifier.vatNumber;
   }
 
-  if (company.nip || company.regon) {
-    const mfPath = company.nip
-      ? `https://wl-api.mf.gov.pl/api/search/nip/${company.nip}?date=${date}`
-      : `https://wl-api.mf.gov.pl/api/search/regon/${company.regon}?date=${date}`;
-    try {
-      const res = await fetchJson(fetchImpl, mfPath);
-      const subject = (res.data?.result as { subject?: Record<string, unknown> } | undefined)
-        ?.subject;
-      if (res.ok && subject) {
-        const statusVat = String(subject.statusVat ?? '');
-        company.name = company.name ?? (typeof subject.name === 'string' ? subject.name : null);
-        company.nip = company.nip ?? (typeof subject.nip === 'string' ? subject.nip : null);
-        company.krs = company.krs ?? (typeof subject.krs === 'string' ? subject.krs : null);
-        company.regon = company.regon ?? (typeof subject.regon === 'string' ? subject.regon : null);
-        company.address =
-          company.address ??
-          (typeof subject.workingAddress === 'string' && subject.workingAddress
-            ? subject.workingAddress
-            : typeof subject.residenceAddress === 'string'
-              ? subject.residenceAddress
-              : null);
-        company.vatStatus = statusVat || null;
+  const ctx: Context = {
+    company,
+    account,
+    identifier,
+    env,
+    fetchImpl: options.fetchImpl ?? fetch,
+    timeoutMs: options.timeoutMs ?? 8_000,
+    checkedAt: new Date().toISOString(),
+    date: new Date().toISOString().slice(0, 10),
+  };
 
-        const accounts = Array.isArray(subject.accountNumbers)
-          ? subject.accountNumbers.map(String)
-          : [];
-        if (account && account.valid) {
-          company.bankAccountVerified = accounts.includes(account.nrb);
-        }
+  const registers: RegisterFinding[] = [];
+  const timeline: CompanyTimelineEvent[] = [];
+  const done = new Set<RegisterKey>();
 
-        const isActiveVat = statusVat === 'Czynny';
-        registers.push({
-          source: 'vat_whitelist',
-          status: isActiveVat ? 'ok' : 'warning',
-          summary: statusVat || 'found',
-          sourceUrl: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
-          checkedAt,
-          details: {
-            statusVat: statusVat || null,
-            registeredAccounts: accounts.length,
-            bankAccountVerified: company.bankAccountVerified,
-          },
-        });
-        if (typeof subject.registrationLegalDate === 'string' && subject.registrationLegalDate) {
-          timeline.push({
-            date: subject.registrationLegalDate,
-            source: 'vat_whitelist',
-            label: 'VAT registration',
-          });
-        }
-      } else {
-        registers.push({
-          source: 'vat_whitelist',
-          status: 'not_found',
-          summary: 'not_found',
-          sourceUrl: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
-          checkedAt,
-          details: { httpStatus: res.status },
-        });
-      }
-    } catch {
-      registers.push({
-        source: 'vat_whitelist',
-        status: 'error',
-        summary: 'upstream_unavailable',
-        sourceUrl: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
-        checkedAt,
-        details: {},
-      });
+  for (const key of skip) done.add(key);
+
+  for (let pass = 0; pass < 2; pass += 1) {
+    const keys = ORDER.filter((key) => !done.has(key) && canRun(key, ctx));
+    for (const key of keys) done.add(key);
+    const outcomes = await Promise.all(
+      keys.map((key) => RUNNERS[key](ctx).catch((): Outcome => unavailable(ctx, key))),
+    );
+    for (const outcome of outcomes) {
+      registers.push(outcome.finding);
+      mergePatch(company, outcome.patch);
+      timeline.push(...(outcome.events ?? []));
     }
   }
 
-  if (company.krs) {
-    const krsUrl = `https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/${company.krs}?rejestr=P&format=json`;
-    try {
-      const res = await fetchJson(fetchImpl, krsUrl);
-      const odpis = res.data?.odpis as Record<string, unknown> | undefined;
-      if (res.ok && odpis) {
-        const dane = (odpis.dane as Record<string, unknown> | undefined) ?? {};
-        const dzial1 = (dane.dzial1 as Record<string, unknown> | undefined) ?? {};
-        const podmiot = (dzial1.danePodmiotu as Record<string, unknown> | undefined) ?? {};
-        if (typeof podmiot.nazwa === 'string') company.name = podmiot.nazwa;
-        if (typeof podmiot.formaPrawna === 'string') company.legalForm = podmiot.formaPrawna;
-        company.status = 'active';
-        registers.push({
-          source: 'krs',
-          status: 'ok',
-          summary: 'active_in_krs',
-          sourceUrl: 'https://wyszukiwarka-krs.ms.gov.pl/',
-          checkedAt,
-          details: {
-            krs: company.krs,
-            legalForm: company.legalForm,
-          },
-        });
-      } else {
-        registers.push({
-          source: 'krs',
-          status: 'not_found',
-          summary: 'not_found',
-          sourceUrl: 'https://wyszukiwarka-krs.ms.gov.pl/',
-          checkedAt,
-          details: { httpStatus: res.status },
-        });
-      }
-    } catch {
-      registers.push({
-        source: 'krs',
-        status: 'error',
-        summary: 'upstream_unavailable',
-        sourceUrl: 'https://wyszukiwarka-krs.ms.gov.pl/',
-        checkedAt,
-        details: {},
-      });
-    }
+  for (const key of skip) {
+    if (canRun(key, ctx)) registers.push(finding(ctx, key, 'not_connected', 'needs_worker'));
   }
 
-  const viesCountry =
-    identifier.kind === 'eu_vat' ? identifier.countryCode : company.nip ? 'PL' : null;
-  const viesNumber = identifier.kind === 'eu_vat' ? identifier.vatNumber : company.nip;
-
-  if (viesCountry && viesNumber) {
-    const viesUrl = `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${viesCountry}/vat/${viesNumber}`;
-    try {
-      const res = await fetchJson(fetchImpl, viesUrl);
-      if (res.ok && res.data) {
-        const isValid = Boolean(res.data.isValid);
-        if (typeof res.data.name === 'string' && res.data.name !== '---' && !company.name) {
-          company.name = res.data.name;
-        }
-        if (
-          typeof res.data.address === 'string' &&
-          res.data.address !== '---' &&
-          !company.address
-        ) {
-          company.address = res.data.address;
-        }
-        registers.push({
-          source: 'vies',
-          status: isValid ? 'ok' : 'warning',
-          summary: isValid ? 'eu_vat_valid' : 'eu_vat_invalid',
-          sourceUrl: 'https://ec.europa.eu/taxation_customs/vies/',
-          checkedAt,
-          details: { country: viesCountry, valid: isValid },
-        });
-      } else {
-        registers.push({
-          source: 'vies',
-          status: 'error',
-          summary: 'upstream_unavailable',
-          sourceUrl: 'https://ec.europa.eu/taxation_customs/vies/',
-          checkedAt,
-          details: { httpStatus: res.status },
-        });
-      }
-    } catch {
-      registers.push({
-        source: 'vies',
-        status: 'error',
-        summary: 'upstream_unavailable',
-        sourceUrl: 'https://ec.europa.eu/taxation_customs/vies/',
-        checkedAt,
-        details: {},
-      });
-    }
-  }
-
-  if (company.lei) {
-    const gleifUrl = `https://api.gleif.org/api/v1/lei-records/${company.lei}`;
-    try {
-      const res = await fetchJson(fetchImpl, gleifUrl);
-      const attrs = (res.data?.data as { attributes?: Record<string, unknown> } | undefined)
-        ?.attributes;
-      if (res.ok && attrs) {
-        const entity = (attrs.entity as Record<string, unknown> | undefined) ?? {};
-        const legalName = (entity.legalName as { name?: string } | undefined)?.name ?? null;
-        const status = typeof entity.status === 'string' ? entity.status : null;
-        if (legalName && !company.name) company.name = legalName;
-        company.status = status;
-        registers.push({
-          source: 'gleif',
-          status: status === 'ACTIVE' ? 'ok' : 'warning',
-          summary: status ?? 'found',
-          sourceUrl: `https://search.gleif.org/#/record/${company.lei}`,
-          checkedAt,
-          details: { lei: company.lei, status },
-        });
-      } else {
-        registers.push({
-          source: 'gleif',
-          status: 'not_found',
-          summary: 'not_found',
-          sourceUrl: 'https://search.gleif.org/',
-          checkedAt,
-          details: { httpStatus: res.status },
-        });
-      }
-    } catch {
-      registers.push({
-        source: 'gleif',
-        status: 'error',
-        summary: 'upstream_unavailable',
-        sourceUrl: 'https://search.gleif.org/',
-        checkedAt,
-        details: {},
-      });
-    }
-  }
-
-  if (company.nip) {
-    if (!env.CEIDG_API_TOKEN) {
-      registers.push({
-        source: 'ceidg',
-        status: 'not_connected',
-        summary: 'not_connected',
-        sourceUrl: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
-        checkedAt,
-        details: {},
-      });
-    } else {
-      const ceidgUrl = `https://dane.biznes.gov.pl/api/ceidg/v2/firmy?nip=${company.nip}`;
-      try {
-        const res = await fetchJson(fetchImpl, ceidgUrl, {
-          Authorization: `Bearer ${env.CEIDG_API_TOKEN}`,
-        });
-        const firmy = Array.isArray(res.data?.firma) ? res.data.firma : [];
-        const first = firmy[0] as Record<string, unknown> | undefined;
-        if (res.ok && first) {
-          const status = typeof first.status === 'string' ? first.status : null;
-          if (typeof first.nazwa === 'string' && !company.name) company.name = first.nazwa;
-          company.status = company.status ?? status;
-          registers.push({
-            source: 'ceidg',
-            status: status === 'AKTYWNY' ? 'ok' : 'warning',
-            summary: status ?? 'found',
-            sourceUrl: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
-            checkedAt,
-            details: { status },
-          });
-        } else {
-          registers.push({
-            source: 'ceidg',
-            status: 'not_found',
-            summary: 'not_found',
-            sourceUrl: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
-            checkedAt,
-            details: { httpStatus: res.status },
-          });
-        }
-      } catch {
-        registers.push({
-          source: 'ceidg',
-          status: 'error',
-          summary: 'upstream_unavailable',
-          sourceUrl: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
-          checkedAt,
-          details: {},
-        });
-      }
-    }
-  }
-
+  registers.sort((a, b) => ORDER.indexOf(a.source) - ORDER.indexOf(b.source));
   timeline.sort((a, b) => b.date.localeCompare(a.date));
   return { company, registers, timeline };
 }

@@ -1,11 +1,16 @@
 /*
- * Preact application bootstrap for Verifirm.
+ * Browser entry: hydrates the prerendered page for the current path.
  */
-import { render } from 'preact';
+import { hydrate, render } from 'preact';
 import { App } from './App';
+import { localeFromPath, parsePath } from './lib/routes';
 import './styles/base.css';
 
 const root = document.getElementById('app');
 if (root) {
-  render(<App />, root);
+  const route = parsePath(window.location.pathname);
+  const locale = route?.locale ?? localeFromPath(window.location.pathname);
+  const tree = <App locale={locale} page={route?.id ?? 'not-found'} />;
+  if (root.hasChildNodes()) hydrate(tree, root);
+  else render(tree, root);
 }

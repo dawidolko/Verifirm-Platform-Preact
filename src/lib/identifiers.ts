@@ -60,7 +60,7 @@ export function mod97(digits: string): number {
 
 export function isValidNip(raw: string): boolean {
   const digits = raw.replace(/\D/g, '');
-  if (digits.length !== 10) return false;
+  if (digits.length !== 10 || /^0+$/.test(digits)) return false;
   const weights = [6, 5, 7, 2, 3, 4, 5, 6, 7];
   let sum = 0;
   for (let i = 0; i < 9; i += 1) {

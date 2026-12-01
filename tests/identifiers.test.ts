@@ -65,3 +65,15 @@ describe('identifier validation', () => {
     expect(parseIdentifier('5493006MHB84DD0ZWV18')).toMatchObject({ kind: 'lei', valid: true });
   });
 });
+
+describe('identifier edge cases', () => {
+  it('rejects hostile and malformed input without throwing', () => {
+    for (const raw of ['', '   ', 'PL../../x', "'; DROP TABLE", 'A'.repeat(500), '0000000000']) {
+      expect(parseIdentifier(raw).valid).toBe(false);
+    }
+  });
+
+  it('accepts the sample account used in the hero example', () => {
+    expect(parsePolishAccount('PL58103015080000000503131332')?.valid).toBe(true);
+  });
+});

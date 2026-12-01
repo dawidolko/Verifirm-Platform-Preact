@@ -13,3 +13,4 @@ out/
 !.env.example
 .DS_Store
 *.log
+.ssr/

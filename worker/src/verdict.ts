@@ -1,6 +1,7 @@
 /*
  * Pure trust-check verdict calculator for Verifirm.
  * Combines register findings into one of four transparent states: clear, check, stop or incomplete.
+ * Registers that are not connected never count against a company.
  */
 import type { RegisterFinding, VerdictLevel } from './types';
 
@@ -32,20 +33,30 @@ export function computeVerdict(
   const warnings = registers.filter((item) => item.status === 'warning');
   const errors = registers.filter((item) => item.status === 'error');
 
-  if (warnings.length > 0 || errors.length > 0) {
-    for (const item of [...warnings, ...errors]) {
+  if (warnings.length > 0) {
+    for (const item of warnings) {
       reasons.push(`${item.source}:${item.summary}`);
     }
     return { verdict: 'check', reasons };
   }
 
-  if (okFindings.length > 0) {
-    if (bankAccountVerified === true) {
-      reasons.push('bank_account_verified');
+  if (okFindings.length === 0) {
+    for (const item of errors) {
+      reasons.push(`${item.source}:${item.summary}`);
     }
-    return { verdict: 'clear', reasons };
+    if (reasons.length === 0) reasons.push('no_matching_record');
+    return { verdict: 'incomplete', reasons };
   }
 
-  reasons.push('no_matching_record');
-  return { verdict: 'incomplete', reasons };
+  if (errors.length > 0) {
+    for (const item of errors) {
+      reasons.push(`${item.source}:${item.summary}`);
+    }
+    return { verdict: 'check', reasons };
+  }
+
+  if (bankAccountVerified === true) {
+    reasons.push('bank_account_verified');
+  }
+  return { verdict: 'clear', reasons };
 }

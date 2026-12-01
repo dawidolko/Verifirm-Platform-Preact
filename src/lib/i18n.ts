@@ -4,11 +4,10 @@
  */
 import en from '../../lang/en.json';
 import pl from '../../lang/pl.json';
+import type { Locale } from './routes';
 
-export type Locale = 'pl' | 'en';
+export type { Locale } from './routes';
 export type MessageKey = keyof typeof en;
-
-export const SITE_URL = 'https://verifirm.dawidolko.pl';
 
 const DICTIONARIES: Record<Locale, Record<MessageKey, string>> = { pl, en };
 
@@ -22,4 +21,8 @@ export function t(
   return template.replace(/\{(\w+)\}/g, (_, token: string) =>
     Object.hasOwn(params, token) ? String(params[token]) : `{${token}}`,
   );
+}
+
+export function hasKey(key: string): key is MessageKey {
+  return Object.hasOwn(en, key);
 }

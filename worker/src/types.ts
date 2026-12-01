@@ -1,5 +1,6 @@
 /*
- * Shared TypeScript contracts for Verifirm Edge Worker register checks and verdicts.
+ * Shared TypeScript contracts for Verifirm register checks and verdicts.
+ * Used by the Hono Worker and by the browser when it queries open registers directly.
  */
 import type { IdentifierKind } from '../../src/lib/identifiers';
 
@@ -33,12 +34,12 @@ export interface CompanySummary {
   address: string | null;
   vatStatus: string | null;
   bankAccountVerified: boolean | null;
-  boardMembers: string[];
   shareCapital: string | null;
 }
 
 export interface LookupResponse {
   checkedAt: string;
+  mode: 'worker' | 'direct';
   identifier: {
     kind: IdentifierKind;
     normalized: string;
