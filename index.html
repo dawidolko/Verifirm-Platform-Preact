@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verifirm — Sprawdź firmę zanim jej zapłacisz</title>
+    <meta
+      name="description"
+      content="Weryfikacja kontrahenta przed przelewem lub umową: KRS, Biała Lista VAT (MF), unijny VIES, GLEIF LEI i CEIDG. Bez logowania zapytań."
+    />
+    <link rel="canonical" href="https://verifirm.dawidolko.pl/" />
+    <link rel="alternate" hreflang="pl" href="https://verifirm.dawidolko.pl/?lang=pl" />
+    <link rel="alternate" hreflang="en" href="https://verifirm.dawidolko.pl/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://verifirm.dawidolko.pl/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Verifirm" />
+    <meta property="og:title" content="Verifirm — Check a company before you pay it" />
+    <meta
+      property="og:description"
+      content="One search checks KRS, Polish VAT white list, EU VIES, GLEIF LEI and CEIDG. Live lookups, zero logging."
+    />
+    <meta property="og:url" content="https://verifirm.dawidolko.pl/" />
+    <meta property="og:image" content="https://verifirm.dawidolko.pl/og-image.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Verifirm — Check a company before you pay it" />
+    <meta
+      name="twitter:description"
+      content="One search checks KRS, Polish VAT white list, EU VIES, GLEIF LEI and CEIDG."
+    />
+    <meta name="twitter:image" content="https://verifirm.dawidolko.pl/og-image.svg" />
+    <link rel="stylesheet" href="/a11y/a11y-panel.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Verifirm",
+        "url": "https://verifirm.dawidolko.pl/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["pl", "en"],
+        "author": {
+          "@type": "Person",
+          "name": "Dawid Olko",
+          "url": "https://dawidolko.pl"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        var saved = localStorage.getItem('verifirm-theme');
+        var preferred =
+          saved ||
+          (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light');
+        document.documentElement.setAttribute(
+          'data-theme',
+          preferred === 'dark' ? 'dark' : 'light',
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script defer src="/a11y/a11y-panel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# Verifirm
+
+> Check a company before you pay it. One search brings together official registers: KRS (Ministry of Justice), Polish VAT white list (Ministry of Finance), EU VIES (European Commission), GLEIF LEI and CEIDG.
+
+## Main Address
+- https://verifirm.dawidolko.pl/
+- Polish: https://verifirm.dawidolko.pl/?lang=pl
+- English: https://verifirm.dawidolko.pl/?lang=en
+
+## Privacy
+Lookups are live and nothing is logged or stored.

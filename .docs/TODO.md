@@ -4,7 +4,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 ## State (2026-12-01)
 
-Only the plan and the folder structure exist. No application code yet.
+The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, strict client-side identifier and bank account checksum validators (NIP, KRS, REGON, EU VAT, LEI, Polish NRB/IBAN), Hono Cloudflare Worker (`worker/src/` for KRS, MF VAT white list, VIES, GLEIF and optional `CEIDG_API_TOKEN`, zero logging), accessibility panel (`public/a11y/`), SEO files (`robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.svg`), GitHub Pages deploy workflow, unit tests and Playwright + axe WCAG 2.2 AA tests are implemented and passing. Remaining before launch: Worker deployment by the owner (`wrangler deploy` + `CEIDG_API_TOKEN` secret + `VITE_API_URL`), visual screenshot review and README banner/screenshots, GitHub Pages activation on `verifirm.dawidolko.pl`, optional `PATRONITE_URL`, and release tag.
 
 ## Rules
 
@@ -24,25 +24,25 @@ Only the plan and the folder structure exist. No application code yet.
 
 ### 1. Application
 
-- [ ] **Worker** (Hono on Cloudflare, written and tested, deployed by the owner) for KRS, VAT white list, VIES, GLEIF and CEIDG (`CEIDG_API_TOKEN`), no search terms or personal data logged.
-- [ ] **Screens:** one search by NIP, KRS, REGON, VAT or LEI, bank account check, company card, verdict with a link to every source.
+- [x] **Worker** (Hono on Cloudflare, written and tested, deployed by the owner) for KRS, VAT white list, VIES, GLEIF and CEIDG (`CEIDG_API_TOKEN`), no search terms or personal data logged.
+- [x] **Screens:** one search by NIP, KRS, REGON, VAT or LEI, bank account check, company card, verdict with a link to every source.
 
 ### 2. Quality
 
-- [ ] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build` and `verify` all exist and pass.
-- [ ] **Tests.** Unit tests of the data jobs and Playwright tests of the main flows and both themes.
-- [ ] **Accessibility, WCAG 2.2 AA.** Landmarks, one h1, skip link, visible focus, full keyboard use (a table alternative for every map and chart), contrast, reduced motion, form labels, 360 px layout. An axe test passes on the main pages.
-- [ ] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`.
+- [x] **Scripts.** `check:secrets`, `typecheck`, `lint`, `format:check`, `test`, `build` and `verify` all exist and pass.
+- [x] **Tests.** Unit tests of the data jobs and Playwright tests of the main flows and both themes.
+- [x] **Accessibility, WCAG 2.2 AA.** Landmarks, one h1, skip link, visible focus, full keyboard use (a table alternative for every map and chart), contrast, reduced motion, form labels, 360 px layout. An axe test passes on the main pages.
+- [x] **SEO.** Title, description, canonical, hreflang PL and EN, Open Graph and Twitter image (1200 x 630), JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`.
 - [ ] **Design.** Matches the Design section of the README, differs from the other apps, light and dark, reviewed on screenshots.
 
 ### 3. Support
 
-- [ ] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
+- [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
 - [ ] **Patronite.** Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
 
 ### 4. Publication
 
-- [ ] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
+- [x] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
 - [ ] **Go live.** Pages with the workflow source, custom domain `verifirm.dawidolko.pl`, HTTPS enforced, the live site checked.
 - [ ] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
 - [ ] **Release.** Version bump, tag and GitHub release with user-facing notes.

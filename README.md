@@ -24,13 +24,13 @@ Polish registers are read in full. Any EU company can be checked through VIES, a
 
 ## 📡 Data Sources
 
-| Source | What it gives | Access | Terms |
-| ------ | ------------- | ------ | ----- |
-| KRS API (Ministry of Justice) | Company register extracts | Public, no key | Public register |
-| VAT white list API (Ministry of Finance) | VAT status and registered bank accounts | Public, daily limits | Public register |
-| VIES (European Commission) | EU VAT number validation | Public, no key | European Commission terms |
-| GLEIF API | Legal Entity Identifiers worldwide | Public, no key | CC0 |
-| CEIDG API | Sole traders in Poland | Free token | Public register |
+| Source                                   | What it gives                           | Access               | Terms                     |
+| ---------------------------------------- | --------------------------------------- | -------------------- | ------------------------- |
+| KRS API (Ministry of Justice)            | Company register extracts               | Public, no key       | Public register           |
+| VAT white list API (Ministry of Finance) | VAT status and registered bank accounts | Public, daily limits | Public register           |
+| VIES (European Commission)               | EU VAT number validation                | Public, no key       | European Commission terms |
+| GLEIF API                                | Legal Entity Identifiers worldwide      | Public, no key       | CC0                       |
+| CEIDG API                                | Sole traders in Poland                  | Free token           | Public register           |
 
 Data refresh: **live, on each search**. Every screen names its source and the time of the last update. The terms of each source are checked again before launch.
 
@@ -44,12 +44,12 @@ The registers do not allow calls from a browser, so a Cloudflare Worker queries 
 
 ## 🛠️ Technology Stack
 
-| Area | Choice |
-| ---- | ------ |
-| Front end | Preact with Vite, TypeScript |
-| Edge API | Hono on Cloudflare Workers (free plan) |
-| Styling | Vanilla Extract |
-| Hosting | GitHub Pages for the front end, Cloudflare Workers for the API |
+| Area      | Choice                                                         |
+| --------- | -------------------------------------------------------------- |
+| Front end | Preact with Vite, TypeScript                                   |
+| Edge API  | Hono on Cloudflare Workers (free plan)                         |
+| Styling   | Vanilla Extract                                                |
+| Hosting   | GitHub Pages for the front end, Cloudflare Workers for the API |
 
 ## 🎨 Design
 
