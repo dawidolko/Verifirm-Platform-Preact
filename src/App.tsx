@@ -104,6 +104,7 @@ function statusBadge(locale: Locale, status: RegisterFinding['status']) {
 export function App() {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [theme, setTheme] = useState<'light' | 'dark'>(initialTheme);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [account, setAccount] = useState('');
   const [loading, setLoading] = useState(false);
@@ -166,52 +167,88 @@ export function App() {
   }
 
   return (
-    <div class="shell">
+    <div id="top" class="shell">
       <a class="skip-link" href="#main">
         {t(locale, 'nav.skip')}
       </a>
 
       <header class="site-header">
-        <div class={`${styles.container} header-inner`}>
-          <a class="brand" href="#main">
-            <img src="/favicon.svg" alt="" width={24} height={24} />
-            <span>{t(locale, 'app.name')}</span>
-          </a>
+        <div class={styles.container}>
+          <div class="header-inner">
+            <a class="brand" href="#top">
+              <img src="/favicon.svg" alt="" width={24} height={24} />
+              <span>{t(locale, 'app.name')}</span>
+            </a>
 
-          <nav aria-label={t(locale, 'nav.primaryLabel')}>
+            <nav class="desktop-nav" aria-label={t(locale, 'nav.primaryLabel')}>
+              <ul class="nav-list">
+                <li>
+                  <a href="#verify">{t(locale, 'nav.search')}</a>
+                </li>
+                <li>
+                  <a href="#registers">{t(locale, 'nav.sources')}</a>
+                </li>
+                <li>
+                  <a href="#support">{t(locale, 'nav.support')}</a>
+                </li>
+              </ul>
+            </nav>
+
+            <div class="controls">
+              <button
+                id="mobile-menu-toggle"
+                type="button"
+                class="btn-secondary mobile-menu-btn"
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav"
+                onClick={() => setMobileOpen((prev) => !prev)}
+              >
+                {t(locale, 'nav.menuToggle')}
+              </button>
+              <button
+                id="lang-toggle"
+                type="button"
+                class="btn-secondary"
+                onClick={() => setLocale(locale === 'pl' ? 'en' : 'pl')}
+              >
+                {t(locale, 'nav.langSwitch')}
+              </button>
+              <button
+                id="theme-toggle"
+                type="button"
+                class="btn-secondary"
+                aria-label={t(locale, 'nav.themeToggle')}
+                aria-pressed={theme === 'dark'}
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              >
+                {theme === 'dark' ? t(locale, 'nav.themeLight') : t(locale, 'nav.themeDark')}
+              </button>
+            </div>
+          </div>
+
+          <nav
+            id="mobile-nav"
+            class={`mobile-drawer${mobileOpen ? ' open' : ''}`}
+            aria-label={t(locale, 'nav.primaryLabel')}
+          >
             <ul class="nav-list">
               <li>
-                <a href="#verify">{t(locale, 'nav.search')}</a>
+                <a href="#verify" onClick={() => setMobileOpen(false)}>
+                  {t(locale, 'nav.search')}
+                </a>
               </li>
               <li>
-                <a href="#registers">{t(locale, 'nav.sources')}</a>
+                <a href="#registers" onClick={() => setMobileOpen(false)}>
+                  {t(locale, 'nav.sources')}
+                </a>
               </li>
               <li>
-                <a href="#support">{t(locale, 'nav.support')}</a>
+                <a href="#support" onClick={() => setMobileOpen(false)}>
+                  {t(locale, 'nav.support')}
+                </a>
               </li>
             </ul>
           </nav>
-
-          <div class="controls">
-            <button
-              id="lang-toggle"
-              type="button"
-              class="btn-secondary"
-              onClick={() => setLocale(locale === 'pl' ? 'en' : 'pl')}
-            >
-              {t(locale, 'nav.langSwitch')}
-            </button>
-            <button
-              id="theme-toggle"
-              type="button"
-              class="btn-secondary"
-              aria-label={t(locale, 'nav.themeToggle')}
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            >
-              {theme === 'dark' ? t(locale, 'nav.themeLight') : t(locale, 'nav.themeDark')}
-            </button>
-          </div>
         </div>
       </header>
 
@@ -505,6 +542,11 @@ export function App() {
             <li>
               <a href={GITHUB_REPO_URL} rel="noopener noreferrer" target="_blank">
                 {t(locale, 'footer.sourceCode')}
+              </a>
+            </li>
+            <li>
+              <a class="btn-secondary" href="#top">
+                ↑ {t(locale, 'footer.backToTop')}
               </a>
             </li>
           </ul>

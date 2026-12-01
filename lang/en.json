@@ -12,6 +12,8 @@
   "nav.themeLight": "Light theme",
   "nav.themeDark": "Dark theme",
   "nav.primaryLabel": "Primary navigation",
+  "nav.menuToggle": "Menu",
+  "footer.backToTop": "Back to top",
   "hero.eyebrow": "Counterparty trust check",
   "hero.title": "Check a company before you pay it",
   "hero.lead": "One search queries official registers: KRS, the Polish Ministry of Finance VAT white list, EU VIES, GLEIF LEI and CEIDG. Lookups are live and nothing is logged or stored.",
