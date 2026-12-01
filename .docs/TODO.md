@@ -4,7 +4,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 ## State (2026-12-01)
 
-The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, strict client-side identifier and bank account checksum validators (NIP, KRS, REGON, EU VAT, LEI, Polish NRB/IBAN), Hono Cloudflare Worker (`worker/src/` for KRS, MF VAT white list, VIES, GLEIF and optional `CEIDG_API_TOKEN`, zero logging), accessibility panel (`public/a11y/`), SEO files (`robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.svg`), GitHub Pages deploy workflow, unit tests and Playwright + axe WCAG 2.2 AA tests are implemented and passing. Remaining before launch: Worker deployment by the owner (`wrangler deploy` + `CEIDG_API_TOKEN` secret + `VITE_API_URL`), visual screenshot review and README banner/screenshots, GitHub Pages activation on `verifirm.dawidolko.pl`, optional `PATRONITE_URL`, and release tag.
+The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, strict client-side identifier and bank account checksum validators (NIP, KRS, REGON, EU VAT, LEI, Polish NRB/IBAN), Hono Cloudflare Worker (`worker/src/` for KRS, MF VAT white list, VIES, GLEIF and optional `CEIDG_API_TOKEN`, zero logging), accessibility panel (`public/a11y/`), SEO files (`robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.svg`), README banner and screenshots, GitHub Pages deploy workflow, unit tests and Playwright + axe WCAG 2.2 AA tests are implemented and passing. Live on `https://verifirm.dawidolko.pl` via GitHub Pages with HTTPS enforced. Remaining: Worker deployment by the owner (`wrangler deploy` + `CEIDG_API_TOKEN` secret + `VITE_API_URL`), optional `PATRONITE_URL`, and `v0.2.0` release tag.
 
 ## Rules
 
@@ -43,6 +43,6 @@ The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, stri
 ### 4. Publication
 
 - [x] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
-- [ ] **Go live.** Pages with the workflow source, custom domain `verifirm.dawidolko.pl`, HTTPS enforced, the live site checked.
+- [x] **Go live.** Pages with the workflow source, custom domain `verifirm.dawidolko.pl`, HTTPS enforced, the live site checked.
 - [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
 - [ ] **Release.** Version bump, tag and GitHub release with user-facing notes.
