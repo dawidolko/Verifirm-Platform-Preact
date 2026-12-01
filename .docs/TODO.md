@@ -45,4 +45,4 @@ The Preact + Vite + Vanilla Extract frontend, bilingual PL/EN dictionaries, stri
 - [x] **Deploy workflow.** GitHub Pages behind the quality gates; the build output contains `CNAME`. A scheduled workflow refreshes the data.
 - [x] **Go live.** Pages with the workflow source, custom domain `verifirm.dawidolko.pl`, HTTPS enforced, the live site checked.
 - [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
-- [ ] **Release.** Version bump, tag and GitHub release with user-facing notes.
+- [x] **Release.** Version bump, tag and GitHub release with user-facing notes.
