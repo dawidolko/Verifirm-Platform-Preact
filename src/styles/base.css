@@ -499,11 +499,10 @@ main:focus {
   border-color: var(--clear-line);
 }
 
-.reach-worker,
-.reach-token {
-  background: var(--check-bg);
-  color: var(--check-ink);
-  border-color: var(--check-line);
+.reach-register {
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border-color: var(--info-line);
 }
 
 .link-arrow {
@@ -780,12 +779,6 @@ main:focus {
   border-color: var(--clear-line);
 }
 
-.api-off {
-  background: var(--check-bg);
-  color: var(--check-ink);
-  border-color: var(--check-line);
-}
-
 .field {
   margin-bottom: 0.9rem;
 }
@@ -883,9 +876,9 @@ main:focus {
   margin: 1rem 0 0;
   padding: 0.75rem 0.9rem;
   border-radius: var(--radius-sm);
-  background: var(--check-bg);
-  color: var(--check-ink);
-  border: 1px solid var(--check-line);
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border: 1px solid var(--info-line);
   font-size: 0.92rem;
 }
 

@@ -203,7 +203,6 @@ const REGISTER_SECTIONS: readonly SectionItem[] = [
   { id: 'vat', key: 'reg.vat.name' },
   { id: 'vies', key: 'reg.vies.name' },
   { id: 'gleif', key: 'reg.gleif.name' },
-  { id: 'ceidg', key: 'reg.ceidg.name' },
 ];
 
 export function Registers({ locale }: { locale: Locale }) {

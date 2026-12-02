@@ -271,13 +271,13 @@ async function testDirectLookup(browser, baseUrl) {
   assert.equal(await page.locator('button[type="submit"]').isDisabled(), true);
   assert.ok(await page.locator('text=Invalid checksum').count());
   await page.click('text=Try an example');
-  assert.ok(await page.locator('.api-pill', { hasText: 'Direct mode: 3 of 5 registers' }).count());
+  assert.ok(await page.locator('.api-pill', { hasText: 'Straight from your browser' }).count());
   await page.click('button[type="submit"]');
   await page.waitForSelector('#result-heading');
   assert.ok(await page.locator('.stamp-check, .stamp-clear').count());
   assert.ok(await page.locator('text=EXAMPLE TEST SA').count());
   assert.ok(await page.locator('text=Yes, the account is on the white list').count());
-  assert.ok(await page.locator('.finding-list >> text=Not connected').count());
+  assert.ok(await page.locator('.finding-list >> text=Check in the register').count());
   await axe(page, 'direct lookup result');
   await context.close();
 }

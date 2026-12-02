@@ -15,7 +15,7 @@ h1{font-size:72px;line-height:1.05;margin:0 0 28px}
 p{font:26px/1.4 system-ui,sans-serif;color:#c4d1cc;margin:0 0 32px}
 .stamp{display:inline-flex;align-self:flex-start;gap:14px;padding:16px 24px;border:3px solid #2f8a61;background:#e2f3e9;color:#0d4a2f;border-radius:12px;transform:rotate(-1.5deg);font:700 28px Georgia,serif;letter-spacing:.05em;text-transform:uppercase}
 .photo{width:430px;background:url(${photo}) center/cover}
-</style><div class="copy"><div class="eyebrow">Verifirm</div><h1>Check a company before you pay it</h1><p>KRS, VAT white list, VIES, GLEIF and CEIDG in one search.</p><div class="stamp">All clear</div></div><div class="photo"></div>`;
+</style><div class="copy"><div class="eyebrow">Verifirm</div><h1>Check a company before you pay it</h1><p>KRS, VAT white list, GLEIF and VIES in one search.</p><div class="stamp">All clear</div></div><div class="photo"></div>`;
 
 mkdirSync(resolve('docs/readme'), { recursive: true });
 const browser = await chromium.launch();

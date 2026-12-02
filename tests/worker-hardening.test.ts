@@ -21,7 +21,7 @@ describe('register adapters', () => {
         return json({ isValid: false, userError: 'MS_MAX_CONCURRENT_REQ' });
       return json({ result: { subject: null } });
     };
-    const out = await queryRegisters(parseIdentifier('5260250995'), null, {}, { fetchImpl: mock });
+    const out = await queryRegisters(parseIdentifier('5260250995'), null, { fetchImpl: mock });
     const vies = out.registers.find((r) => r.source === 'vies');
     expect(vies?.status).toBe('error');
   });
@@ -31,7 +31,7 @@ describe('register adapters', () => {
       String(input).includes('wl-api')
         ? json({ result: { subject: null } })
         : json({ isValid: true });
-    const out = await queryRegisters(parseIdentifier('5260250995'), null, {}, { fetchImpl: mock });
+    const out = await queryRegisters(parseIdentifier('5260250995'), null, { fetchImpl: mock });
     expect(out.registers.find((r) => r.source === 'vat_whitelist')?.status).toBe('warning');
     expect(computeVerdict(out.registers, null).verdict).toBe('check');
   });
@@ -55,48 +55,40 @@ describe('register adapters', () => {
       }
       return json({ isValid: true });
     };
-    const out = await queryRegisters(parseIdentifier('5260250995'), null, {}, { fetchImpl: mock });
+    const out = await queryRegisters(parseIdentifier('5260250995'), null, { fetchImpl: mock });
     expect(out.company.address).toBeNull();
     expect(JSON.stringify(out)).not.toContain('representatives');
   });
 
-  it('only ever calls the five fixed register hosts', async () => {
+  it('only ever calls the four fixed register hosts', async () => {
     const hosts = new Set<string>();
     const mock: typeof fetch = async (input) => {
       hosts.add(new URL(String(input)).host);
       return json({}, 404);
     };
-    await queryRegisters(
-      parseIdentifier('PL5260250995'),
-      null,
-      { CEIDG_API_TOKEN: 'x' },
-      { fetchImpl: mock },
-    );
-    await queryRegisters(parseIdentifier('5493006MHB84DD0ZWV18'), null, {}, { fetchImpl: mock });
+    await queryRegisters(parseIdentifier('PL5260250995'), null, { fetchImpl: mock });
+    await queryRegisters(parseIdentifier('5493006MHB84DD0ZWV18'), null, { fetchImpl: mock });
     const allowed = new Set([
       'wl-api.mf.gov.pl',
       'api-krs.ms.gov.pl',
       'ec.europa.eu',
       'api.gleif.org',
-      'dane.biznes.gov.pl',
     ]);
     for (const host of hosts) expect(allowed.has(host)).toBe(true);
   });
 
-  it('marks skipped registers as not connected without calling them', async () => {
+  it('leaves skipped registers for the reader to open, without calling them', async () => {
     let viesCalled = false;
     const mock: typeof fetch = async (input) => {
       if (String(input).includes('vies')) viesCalled = true;
       return json({ result: { subject: null } });
     };
-    const out = await queryRegisters(
-      parseIdentifier('5260250995'),
-      null,
-      {},
-      { fetchImpl: mock, skip: ['vies'] },
-    );
+    const out = await queryRegisters(parseIdentifier('5260250995'), null, {
+      fetchImpl: mock,
+      skip: ['vies'],
+    });
     expect(viesCalled).toBe(false);
-    expect(out.registers.find((r) => r.source === 'vies')?.status).toBe('not_connected');
+    expect(out.registers.find((r) => r.source === 'vies')?.status).toBe('manual');
   });
 
   it('survives upstream exceptions and malformed JSON', async () => {
@@ -104,10 +96,8 @@ describe('register adapters', () => {
       if (String(input).includes('wl-api')) throw new Error('boom');
       return new Response('not json', { status: 200 });
     };
-    const out = await queryRegisters(parseIdentifier('5260250995'), null, {}, { fetchImpl: mock });
-    expect(out.registers.every((r) => r.status === 'error' || r.status === 'not_connected')).toBe(
-      true,
-    );
+    const out = await queryRegisters(parseIdentifier('5260250995'), null, { fetchImpl: mock });
+    expect(out.registers.every((r) => r.status === 'error' || r.status === 'manual')).toBe(true);
   });
 });
 
@@ -173,10 +163,10 @@ describe('verdict edge cases', () => {
     summary: 's',
   });
 
-  it('ignores registers that are not connected', () => {
-    expect(
-      computeVerdict([finding('krs', 'ok'), finding('ceidg', 'not_connected')], null).verdict,
-    ).toBe('clear');
+  it('ignores registers left for the reader to open', () => {
+    expect(computeVerdict([finding('krs', 'ok'), finding('vies', 'manual')], null).verdict).toBe(
+      'clear',
+    );
   });
 
   it('is incomplete when every register failed', () => {
@@ -191,8 +181,8 @@ describe('verdict edge cases', () => {
     );
   });
 
-  it('stops on a danger finding such as a struck-off sole trader', () => {
-    expect(computeVerdict([finding('ceidg', 'danger'), finding('krs', 'ok')], null).verdict).toBe(
+  it('stops on a danger finding', () => {
+    expect(computeVerdict([finding('gleif', 'danger'), finding('krs', 'ok')], null).verdict).toBe(
       'stop',
     );
   });

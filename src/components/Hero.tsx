@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useCountUp } from '../lib/hooks';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { formatDate, formatNumber } from '../lib/safe';
+import { REGISTERS } from '../lib/registers-info';
 import { gleifSnapshot, isStale } from '../lib/snapshot';
 import { Icon, type IconName } from './Icon';
 import { Stamp } from './Stamp';
@@ -122,14 +123,14 @@ export function Hero({ locale, widget }: { locale: Locale; widget: ComponentChil
           <Tile
             locale={locale}
             icon="building"
-            value={5}
+            value={REGISTERS.length}
             labelKey="tiles.registers"
             note={t(locale, 'tiles.registersNote')}
           />
           <Tile
             locale={locale}
             icon="globe"
-            value={3}
+            value={REGISTERS.filter((info) => info.reach === 'browser').length}
             labelKey="tiles.direct"
             note={t(locale, 'tiles.directNote')}
           />

@@ -6,11 +6,11 @@
  */
 import { Hono } from 'hono';
 import { parseIdentifier, parsePolishAccount } from '../../src/lib/identifiers';
-import { queryRegisters, type RegisterEnv } from './registers';
+import { queryRegisters } from './registers';
 import type { LookupResponse } from './types';
 import { computeVerdict } from './verdict';
 
-export interface WorkerBindings extends RegisterEnv {
+export interface WorkerBindings {
   ALLOWED_ORIGIN?: string;
 }
 
@@ -78,7 +78,6 @@ export function createWorkerApp(options: WorkerOptions = {}) {
         vat_whitelist: true,
         vies: true,
         gleif: true,
-        ceidg: Boolean(c.env?.CEIDG_API_TOKEN),
       },
     });
   });
@@ -112,12 +111,9 @@ export function createWorkerApp(options: WorkerOptions = {}) {
       return c.json({ error: 'invalid_bank_account' }, 400);
     }
 
-    const { company, registers, timeline } = await queryRegisters(
-      identifier,
-      account,
-      c.env ?? {},
-      { fetchImpl },
-    );
+    const { company, registers, timeline } = await queryRegisters(identifier, account, {
+      fetchImpl,
+    });
     const { verdict, reasons } = computeVerdict(registers, company.bankAccountVerified);
 
     const payload: LookupResponse = {

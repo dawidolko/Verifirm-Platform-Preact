@@ -1,7 +1,7 @@
 /*
  * Lookup orchestration for the browser: calls the Worker API when WORKER_URL is set, otherwise
- * queries the registers that allow direct browser calls (VAT white list, KRS, GLEIF) and
- * marks the rest as needing the Worker. No query is stored anywhere.
+ * queries the registers that answer web pages directly (VAT white list, KRS, GLEIF) and
+ * leaves VIES as a link the reader opens. No query is stored anywhere.
  */
 import type { LookupResponse } from '../../worker/src/types';
 import { BROWSER_SKIPPED_REGISTERS, WORKER_URL } from './config';
@@ -59,15 +59,10 @@ async function lookupDirect(
       referrerPolicy: 'no-referrer',
     });
   };
-  const { company, registers, timeline } = await queryRegisters(
-    identifier,
-    account,
-    {},
-    {
-      fetchImpl: fetchWithSignal,
-      skip: BROWSER_SKIPPED_REGISTERS,
-    },
-  );
+  const { company, registers, timeline } = await queryRegisters(identifier, account, {
+    fetchImpl: fetchWithSignal,
+    skip: BROWSER_SKIPPED_REGISTERS,
+  });
   const { verdict, reasons } = computeVerdict(registers, company.bankAccountVerified);
   return {
     checkedAt: new Date().toISOString(),

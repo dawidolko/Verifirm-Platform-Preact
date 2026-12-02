@@ -27,7 +27,7 @@ describe('register data dictionaries', () => {
     expect(vatStatusName('Czynny', 'pl')).toBe('Czynny podatnik VAT');
     expect(vatStatusName('Zwolniony', 'en')).toBe('VAT-exempt taxpayer');
     expect(entityStatusName('ACTIVE', 'pl')).toBe('Aktywny');
-    expect(entityStatusName('WYKRESLONY', 'en')).toBe('Business struck off');
+    expect(entityStatusName('INACTIVE', 'en')).toBe('Inactive');
     expect(entityStatusName('active', 'en')).toBe('Active');
   });
 

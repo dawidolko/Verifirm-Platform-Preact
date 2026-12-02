@@ -8,7 +8,6 @@ const ALLOWED_HOSTS = new Set([
   'www.podatki.gov.pl',
   'ec.europa.eu',
   'search.gleif.org',
-  'aplikacja.ceidg.gov.pl',
 ]);
 
 export function safeRegisterUrl(candidate: string, fallback: string): string {

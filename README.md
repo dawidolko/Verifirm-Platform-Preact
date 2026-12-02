@@ -4,7 +4,7 @@
 
 # Verifirm
 
-**Check a company before you pay it.** One search across KRS, the Polish VAT white list, EU VIES, GLEIF LEI and CEIDG, with a plain verdict (all clear, check this, stop, no confirmed match) and a link to every register.
+**Check a company before you pay it.** One search across KRS, the Polish VAT white list, GLEIF LEI and EU VIES, all keyless, with a plain verdict (all clear, check this, stop, no confirmed match) and a link to every register.
 
 [![Deploy](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml/badge.svg)](https://github.com/dawidolko/Verifirm-Platform-Preact/actions/workflows/deploy.yml)
 ![WCAG 2.2 AA](https://img.shields.io/badge/WCAG-2.2%20AA%20tested-16A34A)
@@ -26,8 +26,8 @@
 
 - One field for NIP, KRS, REGON, EU VAT or LEI with live checksum validation in the browser, plus an optional bank account checked against the VAT white list.
 - Verdict stamp, company card, per-register findings with official links, change timeline.
-- Works without a server: the browser asks the VAT white list, KRS and GLEIF directly; VIES and CEIDG need the Worker and are labelled "not connected yet".
-- Pages: home, how it works, registers, twelve example verdicts (paginated), sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.
+- Works without a server or any key: the browser asks the VAT white list, KRS and GLEIF directly; VIES refuses requests from web pages, so the result links to it (the optional keyless Worker in `worker/` can query it instead).
+- Pages: home (with rails of register cards and example checks), how it works, registers, twelve example checks (paginated), sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.
 - Private by design: no cookies, no analytics, no stored queries, no profiles of people.
 - Section sidebar with scroll-spy, mobile drawer with focus trap, light and dark themes, reduced-motion support.
 
@@ -44,17 +44,16 @@ npm run test:e2e      # axe, overflow, crawl, menu, pagination, lookup (needs di
 npm run fetch:data    # refresh data/gleif-poland.json
 ```
 
-Connect the Worker: `cd worker && npx wrangler deploy`, set the `CEIDG_API_TOKEN` secret if you have a key, then build with `VITE_WORKER_URL=https://<worker-url>`.
+No API keys are needed. Optional: deploy the keyless Worker (`cd worker && npx wrangler deploy`) and build with `VITE_WORKER_URL=https://<worker-url>` so VIES is checked automatically.
 
 ## Data sources
 
-| Source                               | Gives                             | Access                            |
-| ------------------------------------ | --------------------------------- | --------------------------------- |
-| KRS (Ministry of Justice)            | Entity, legal form, seat, capital | Open API, direct from the browser |
-| VAT white list (Ministry of Finance) | VAT status, registered accounts   | Open API, direct from the browser |
-| VIES (European Commission)           | EU VAT validity                   | Worker only (no CORS)             |
-| GLEIF                                | LEI records, daily snapshot       | CC0, direct from the browser      |
-| CEIDG                                | Sole traders                      | Worker and `CEIDG_API_TOKEN`      |
+| Source                               | Gives                             | Access                                       |
+| ------------------------------------ | --------------------------------- | -------------------------------------------- |
+| KRS (Ministry of Justice)            | Entity, legal form, seat, capital | Open API, direct from the browser            |
+| VAT white list (Ministry of Finance) | VAT status, registered accounts   | Open API, direct from the browser            |
+| VIES (European Commission)           | EU VAT validity                   | Link to the register, or the optional Worker |
+| GLEIF                                | LEI records, daily snapshot       | CC0, direct from the browser                 |
 
 The hero photograph is CC0 (Wikimedia Commons, Cybularny), see `data/credits.json`.
 

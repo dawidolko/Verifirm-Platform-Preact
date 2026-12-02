@@ -1,8 +1,8 @@
 /*
  * Dictionaries for register data shown on the company card. Registers answer in Polish
  * capitals or English codes; these helpers turn legal forms, VAT statuses, entity statuses
- * and share capital into readable text in the page language. Unknown values fall back to
- * the register's own wording in sentence case, never to an empty cell.
+ * (KRS, GLEIF) and share capital into readable text in the page language. Unknown values
+ * fall back to the register's own wording in sentence case, never to an empty cell.
  */
 import { t, type Locale, type MessageKey } from './i18n';
 
@@ -34,10 +34,7 @@ const VAT_STATUSES: Record<string, MessageKey> = {
 const ENTITY_STATUSES: Record<string, MessageKey> = {
   active: 'entity.active',
   ACTIVE: 'entity.active',
-  AKTYWNY: 'entity.active',
   INACTIVE: 'entity.inactive',
-  ZAWIESZONY: 'entity.suspended',
-  WYKRESLONY: 'entity.struckOff',
 };
 
 /** "SPÓŁKA JAWNA" -> "Spółka jawna"; keeps mixed-case input as it is. */

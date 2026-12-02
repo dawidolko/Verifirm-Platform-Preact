@@ -2,7 +2,7 @@
   "name": "verifirm",
   "version": "0.3.1",
   "private": true,
-  "description": "Verifirm: check a company before you pay it. KRS, Polish VAT white list, EU VIES, GLEIF LEI and CEIDG. Preact + Vite + Hono on Cloudflare Workers.",
+  "description": "Verifirm: check a company before you pay it. KRS, Polish VAT white list, GLEIF LEI and EU VIES, no API keys. Preact + Vite + Hono on Cloudflare Workers.",
   "type": "module",
   "license": "MIT",
   "author": "Dawid Olko",

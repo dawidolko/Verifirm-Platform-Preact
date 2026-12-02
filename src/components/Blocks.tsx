@@ -59,8 +59,7 @@ export function SidebarLayout({
 
 const REACH_LABEL: Record<Reach, MessageKey> = {
   browser: 'reach.browser',
-  worker: 'reach.worker',
-  token: 'reach.token',
+  register: 'reach.register',
 };
 
 export function ReachBadge({ locale, reach }: { locale: Locale; reach: Reach }) {
@@ -136,12 +135,12 @@ export function SourceStatus({ locale }: { locale: Locale }) {
     <article class="card status-card">
       <h3>{t(locale, 'live.statusTitle')}</h3>
       <ul class="status-list">
-        <li>
-          <span>{t(locale, 'live.workerRow')}</span>
-          <span class={`badge ${connected ? 'badge-ok' : 'badge-muted'}`}>
-            {connected ? t(locale, 'api.connected') : t(locale, 'api.notConnected')}
-          </span>
-        </li>
+        {connected ? (
+          <li>
+            <span>{t(locale, 'live.workerRow')}</span>
+            <span class="badge badge-ok">{t(locale, 'api.connected')}</span>
+          </li>
+        ) : null}
         {REGISTERS.map((info) => (
           <li key={info.id}>
             <span>{t(locale, info.nameKey)}</span>

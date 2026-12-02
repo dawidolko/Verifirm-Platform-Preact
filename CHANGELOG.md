@@ -2,7 +2,12 @@
 
 ## 0.3.1 (2026-12-02)
 
-Polish language audit and a richer interface.
+Polish language audit, a richer interface and a keyless register set.
+
+### Removed
+
+- CEIDG (sole traders): its API needs a token and the project uses no keys. The register, its finding texts, statuses, example case and the `CEIDG_API_TOKEN` setting are gone from the code, the Worker, the README, the TODO and `.env.example`. The example "sole trader struck off" is replaced by "LEI code of an inactive entity".
+- Every "not connected yet / needs a key" message. VIES, which refuses requests from web pages, now has the status `manual` ("Sprawdź w rejestrze" / "Check in the register") with a link to the register; the optional keyless Worker can still query it.
 
 ### Fixed
 
@@ -19,7 +24,9 @@ Polish language audit and a richer interface.
 
 ### Changed
 
-- The e2e overflow check skips cards that sit inside a horizontal rail (page overflow is still asserted), and the direct-mode label check uses the new wording.
+- Direct mode is the normal state: the search widget says "Prosto z przeglądarki" in a neutral note instead of a warning, and the status panel lists the Worker only when one is configured.
+- Register counts follow `REGISTERS` (four registers, three straight from the browser); the Open Graph image, the README banner and `llms.txt` name the four registers.
+- The e2e overflow check skips cards that sit inside a horizontal rail (page overflow is still asserted), and the direct-mode checks use the new wording.
 
 ## 0.3.0 (2026-12-02)
 

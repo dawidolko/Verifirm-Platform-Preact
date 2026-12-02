@@ -1,7 +1,7 @@
 /*
  * Single place for deployment-time configuration of the Verifirm front end.
- * WORKER_URL stays empty until the Cloudflare Worker is deployed; while empty the UI shows the
- * "API not connected yet" state and queries only the registers that allow browser calls.
+ * WORKER_URL stays empty unless the optional keyless Cloudflare Worker is deployed; while empty
+ * the browser queries KRS, the VAT white list and GLEIF itself and VIES stays a link.
  */
 
 export const WORKER_URL: string = (

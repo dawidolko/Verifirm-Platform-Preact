@@ -1,7 +1,7 @@
 /*
  * The search widget: one field for NIP, KRS, REGON, EU VAT or LEI with live checksum feedback,
- * an optional bank account field, example chips and the lookup call. The "API not connected
- * yet" state is shown whenever no Worker URL is configured.
+ * an optional bank account field, example chips and the lookup call. Without the optional
+ * Worker the widget says plainly that the browser asks the registers itself.
  */
 import { useMemo } from 'preact/hooks';
 import { parseIdentifier, parsePolishAccount } from '../lib/identifiers';
@@ -51,9 +51,9 @@ export function SearchWidget({ locale, state, onChange, onSubmit }: Props) {
     >
       <div class="widget-head">
         <h2 id="widget-title">{t(locale, 'widget.title')}</h2>
-        <span class={`api-pill ${connected ? 'api-on' : 'api-off'}`}>
+        <span class="api-pill api-on">
           <span class="dot" aria-hidden="true" />
-          {connected ? t(locale, 'api.connected') : t(locale, 'api.notConnected')}
+          {connected ? t(locale, 'api.connected') : t(locale, 'api.direct')}
         </span>
       </div>
 
@@ -163,8 +163,7 @@ export function SearchWidget({ locale, state, onChange, onSubmit }: Props) {
         <p class="widget-note">
           <Icon name="info" size={18} />
           <span>
-            <strong>{t(locale, 'api.notConnectedTitle')}.</strong>{' '}
-            {t(locale, 'api.notConnectedBody')}
+            <strong>{t(locale, 'api.directTitle')}.</strong> {t(locale, 'api.directBody')}
           </span>
         </p>
       ) : null}

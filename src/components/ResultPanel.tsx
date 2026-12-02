@@ -20,7 +20,6 @@ const REGISTER_NAMES: Record<RegisterFinding['source'], MessageKey> = {
   vat_whitelist: 'reg.vat.name',
   vies: 'reg.vies.name',
   gleif: 'reg.gleif.name',
-  ceidg: 'reg.ceidg.name',
 };
 
 const REGISTER_HOMES: Record<RegisterFinding['source'], string> = {
@@ -28,7 +27,6 @@ const REGISTER_HOMES: Record<RegisterFinding['source'], string> = {
   vat_whitelist: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
   vies: 'https://ec.europa.eu/taxation_customs/vies/',
   gleif: 'https://search.gleif.org/',
-  ceidg: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
 };
 
 export const STATUS_CLASS: Record<RegisterStatus, string> = {
@@ -36,7 +34,7 @@ export const STATUS_CLASS: Record<RegisterStatus, string> = {
   warning: 'badge-warn',
   danger: 'badge-stop',
   not_found: 'badge-muted',
-  not_connected: 'badge-muted',
+  manual: 'badge-muted',
   error: 'badge-warn',
 };
 
@@ -46,7 +44,7 @@ export function statusLabel(locale: Locale, status: RegisterStatus): string {
     warning: 'status.warning',
     danger: 'status.danger',
     not_found: 'status.notFound',
-    not_connected: 'status.notConnected',
+    manual: 'status.manual',
     error: 'status.error',
   };
   return t(locale, keys[status]);

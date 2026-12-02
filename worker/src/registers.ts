@@ -1,12 +1,13 @@
 /*
  * Official register adapters for KRS (Ministry of Justice), the Polish VAT white list (MF),
- * EU VIES (European Commission), GLEIF LEI and CEIDG.
+ * EU VIES (European Commission) and GLEIF LEI. All four are keyless.
  *
  * Every URL is built from a fixed host plus an identifier that already passed checksum
  * validation, so the code is not an open proxy and cannot be pointed at another host.
- * Search terms, personal data and API tokens are never logged. Natural persons are never
+ * Search terms and personal data are never logged. Natural persons are never
  * profiled: representatives, partners and home addresses are not read or returned.
- * The same module runs inside the Worker and, for CORS-open registers, in the browser.
+ * The same module runs inside the optional Worker and, for registers that answer web pages
+ * (KRS, VAT white list, GLEIF), in the browser.
  */
 import type { ParsedAccount, ParsedIdentifier } from '../../src/lib/identifiers';
 import type {
@@ -16,10 +17,6 @@ import type {
   RegisterKey,
   RegisterStatus,
 } from './types';
-
-export interface RegisterEnv {
-  CEIDG_API_TOKEN?: string;
-}
 
 export interface RegisterQueryOutput {
   company: CompanySummary;
@@ -40,7 +37,6 @@ interface Context {
   company: CompanySummary;
   account: ParsedAccount | null;
   identifier: ParsedIdentifier;
-  env: RegisterEnv;
   fetchImpl: typeof fetch;
   timeoutMs: number;
   checkedAt: string;
@@ -58,10 +54,9 @@ const SOURCE_URLS: Record<RegisterKey, string> = {
   vat_whitelist: 'https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka',
   vies: 'https://ec.europa.eu/taxation_customs/vies/',
   gleif: 'https://search.gleif.org/',
-  ceidg: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
 };
 
-const ORDER: readonly RegisterKey[] = ['krs', 'vat_whitelist', 'vies', 'gleif', 'ceidg'];
+const ORDER: readonly RegisterKey[] = ['krs', 'vat_whitelist', 'vies', 'gleif'];
 const MAX_TEXT = 240;
 
 function text(value: unknown): string | null {
@@ -99,10 +94,9 @@ function finding(
 async function getJson(
   ctx: Context,
   url: string,
-  headers: Record<string, string> = {},
 ): Promise<{ ok: boolean; status: number; data: Json }> {
   const response = await ctx.fetchImpl(url, {
-    headers: { Accept: 'application/json', ...headers },
+    headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(ctx.timeoutMs),
     redirect: 'error',
   });
@@ -293,41 +287,11 @@ async function runGleif(ctx: Context): Promise<Outcome> {
   };
 }
 
-async function runCeidg(ctx: Context): Promise<Outcome> {
-  const token = ctx.env.CEIDG_API_TOKEN;
-  if (!token) {
-    return { finding: finding(ctx, 'ceidg', 'not_connected', 'not_connected') };
-  }
-  const nip = ctx.company.nip;
-  if (!nip) return unavailable(ctx, 'ceidg');
-  const res = await getJson(ctx, `https://dane.biznes.gov.pl/api/ceidg/v2/firmy?nip=${nip}`, {
-    Authorization: `Bearer ${token}`,
-  });
-  if (!res.ok) return unavailable(ctx, 'ceidg', res.status);
-  const list = Array.isArray(res.data.firmy)
-    ? res.data.firmy
-    : Array.isArray(res.data.firma)
-      ? res.data.firma
-      : [];
-  const first = record(list[0]);
-  if (Object.keys(first).length === 0) {
-    return { finding: finding(ctx, 'ceidg', 'not_found', 'not_found') };
-  }
-  const status = text(first.status);
-  const level: RegisterStatus =
-    status === 'AKTYWNY' ? 'ok' : status === 'WYKRESLONY' ? 'danger' : 'warning';
-  return {
-    finding: finding(ctx, 'ceidg', level, status ?? 'found', { status }),
-    patch: { name: text(first.nazwa), status },
-  };
-}
-
 const RUNNERS: Record<RegisterKey, (ctx: Context) => Promise<Outcome>> = {
   krs: runKrs,
   vat_whitelist: runVatWhitelist,
   vies: runVies,
   gleif: runGleif,
-  ceidg: runCeidg,
 };
 
 function canRun(key: RegisterKey, ctx: Context): boolean {
@@ -337,8 +301,7 @@ function canRun(key: RegisterKey, ctx: Context): boolean {
   if (key === 'vies') {
     return identifier.kind === 'eu_vat' ? Boolean(identifier.vatNumber) : Boolean(company.nip);
   }
-  if (key === 'gleif') return Boolean(company.lei);
-  return Boolean(company.nip);
+  return Boolean(company.lei);
 }
 
 function mergePatch(company: CompanySummary, patch: Partial<CompanySummary> | undefined): void {
@@ -353,7 +316,6 @@ function mergePatch(company: CompanySummary, patch: Partial<CompanySummary> | un
 export async function queryRegisters(
   identifier: ParsedIdentifier,
   account: ParsedAccount | null,
-  env: RegisterEnv,
   options: RegisterQueryOptions = {},
 ): Promise<RegisterQueryOutput> {
   const skip = new Set(options.skip ?? []);
@@ -378,7 +340,6 @@ export async function queryRegisters(
     company,
     account,
     identifier,
-    env,
     fetchImpl: options.fetchImpl ?? fetch,
     timeoutMs: options.timeoutMs ?? 8_000,
     checkedAt: new Date().toISOString(),
@@ -405,7 +366,7 @@ export async function queryRegisters(
   }
 
   for (const key of skip) {
-    if (canRun(key, ctx)) registers.push(finding(ctx, key, 'not_connected', 'needs_worker'));
+    if (canRun(key, ctx)) registers.push(finding(ctx, key, 'manual', 'check_in_register'));
   }
 
   registers.sort((a, b) => ORDER.indexOf(a.source) - ORDER.indexOf(b.source));

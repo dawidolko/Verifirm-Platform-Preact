@@ -1,7 +1,7 @@
 /*
  * Pure trust-check verdict calculator for Verifirm.
  * Combines register findings into one of four transparent states: clear, check, stop or incomplete.
- * Registers that are not connected never count against a company.
+ * A register left for the reader to open (status "manual") never counts against a company.
  */
 import type { RegisterFinding, VerdictLevel } from './types';
 

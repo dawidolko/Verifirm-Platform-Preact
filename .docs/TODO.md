@@ -6,7 +6,7 @@ Work list for any coding agent or person. Read `AGENTS.md`, the README, [archite
 
 Reviewed and rebuilt; 0.3.1 adds Polish data dictionaries, photo headers on every page and card rails. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.
 
-Owner actions left: create the `v0.3.1` tag, deploy the Worker (`cd worker && npx wrangler deploy`), set the `CEIDG_API_TOKEN` Worker secret, set `VITE_WORKER_URL` for the build (or the constant in `src/lib/config.ts`), give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
+Owner actions left: create the `v0.3.1` tag; optionally deploy the keyless Worker (`cd worker && npx wrangler deploy`) and set `VITE_WORKER_URL` for the build so VIES is checked automatically; give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
 
 Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
 
@@ -15,7 +15,7 @@ Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, on
 - Code, docs and commit messages in English, Conventional Commits, no `Co-Authored-By` or "generated with" trailers.
 - One multi-line header comment at the top of each source file, no comments inside function bodies.
 - Every visible string in `lang/pl.json` and `lang/en.json`, same keys.
-- Only real data from the sources in [data sources](data-sources.md). A source without its key is skipped cleanly and labelled "not connected yet" in the UI. Never commit or print a key.
+- Only real data from the sources in [data sources](data-sources.md). No source may need a key (the owner provides none); a source that cannot answer the browser gets a link to the register instead. Never commit or print a key.
 - No new paid service, no account creation. Stage files by name, never force push, never skip a hook or weaken a test.
 - One agent per repository at a time.
 
@@ -28,7 +28,7 @@ Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, on
 
 ### 1. Application
 
-- [x] **Worker** (Hono on Cloudflare, written and tested, deployed by the owner) for KRS, VAT white list, VIES, GLEIF and CEIDG (`CEIDG_API_TOKEN`), no search terms or personal data logged.
+- [x] **Worker** (Hono on Cloudflare, written and tested, deployed by the owner) for KRS, VAT white list, VIES and GLEIF, keyless and optional, no search terms or personal data logged.
 - [x] **Screens:** one search by NIP, KRS, REGON, VAT or LEI, bank account check, company card, verdict with a link to every source.
 
 ### 2. Quality

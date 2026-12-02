@@ -1,6 +1,6 @@
 /*
  * Unit tests for the Verifirm Hono Cloudflare Worker: health endpoint, rate limiting,
- * CORS, input validation, CEIDG unconfigured handling, and verdict calculation.
+ * CORS, input validation and verdict calculation over the four keyless registers.
  */
 import { describe, expect, it } from 'vitest';
 import { createWorkerApp } from '../worker/src/index';
@@ -15,7 +15,7 @@ describe('Verifirm Hono Worker', () => {
     const body = (await res.json()) as { status: string; sources: Record<string, boolean> };
     expect(body.status).toBe('ok');
     expect(body.sources.krs).toBe(true);
-    expect(body.sources.ceidg).toBe(false);
+    expect(Object.keys(body.sources).sort()).toEqual(['gleif', 'krs', 'vat_whitelist', 'vies']);
   });
 
   it('rejects invalid identifiers and invalid bank accounts with 400', async () => {
@@ -29,7 +29,7 @@ describe('Verifirm Hono Worker', () => {
     expect(badAccount.status).toBe(400);
   });
 
-  it('combines MF VAT white list, KRS, VIES and unconfigured CEIDG into a clear verdict', async () => {
+  it('combines MF VAT white list, KRS and VIES into a clear verdict', async () => {
     const mockFetch: typeof fetch = async (input) => {
       const url = String(input);
       if (url.includes('wl-api.mf.gov.pl')) {
@@ -88,7 +88,7 @@ describe('Verifirm Hono Worker', () => {
     const body = (await res.json()) as LookupResponse;
     expect(body.verdict).toBe('clear');
     expect(body.company.bankAccountVerified).toBe(true);
-    expect(body.registers.find((r) => r.source === 'ceidg')?.status).toBe('not_connected');
+    expect(body.registers.map((r) => r.source)).not.toContain('ceidg');
     expect(body.timeline).toHaveLength(1);
   });
 

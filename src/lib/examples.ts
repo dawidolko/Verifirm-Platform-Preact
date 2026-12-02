@@ -22,7 +22,7 @@ export const EXAMPLE_CASES: readonly ExampleCase[] = [
   { id: 'euSupplier', level: 'clear', findings: { vies: 'ok' } },
   { id: 'euInvalid', level: 'check', findings: { vies: 'warning' } },
   { id: 'leiActive', level: 'clear', findings: { gleif: 'ok' } },
-  { id: 'soleTraderStruckOff', level: 'stop', findings: { vat_whitelist: 'ok', ceidg: 'danger' } },
+  { id: 'leiInactive', level: 'check', findings: { gleif: 'warning' } },
   { id: 'krsNotFound', level: 'incomplete', findings: { krs: 'not_found' } },
   { id: 'registerDown', level: 'check', findings: { krs: 'ok', vat_whitelist: 'error' } },
   { id: 'allDown', level: 'incomplete', findings: { krs: 'error', vat_whitelist: 'error' } },
