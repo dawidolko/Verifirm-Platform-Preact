@@ -90,11 +90,14 @@ write(
 );
 
 const pageLines = server.INDEXED_PAGES.flatMap((page) =>
-  server.LOCALES.map((locale) => `- ${server.pageUrl(locale, page)}`),
+  server.LOCALES.map(
+    (locale) =>
+      `- [${page} (${locale === 'pl' ? 'Polish' : 'English'})](${server.pageUrl(locale, page)})`,
+  ),
 );
 write(
   'llms.txt',
-  `# Verifirm\n\n> Check a company before you pay it. One search across KRS (Ministry of Justice), the Polish VAT white list (Ministry of Finance), GLEIF LEI and EU VIES, all keyless. Queries are never stored.\n\n## Pages\n\n${pageLines.join('\n')}\n\n## Notes\n\n- Polish pages live at the root, English pages under /en/, with the same English slugs.\n- Results are a snapshot of public registers, not legal advice.\n- Source code: https://github.com/dawidolko/Verifirm-Platform-Preact\n`,
+  `# Verifirm\n\n> Check a company before you pay it. One search across KRS (Ministry of Justice), the Polish VAT white list (Ministry of Finance), GLEIF LEI and EU VIES, all keyless. Queries are never stored.\n\n## Pages\n\n${pageLines.join('\n')}\n\n## Notes\n\n- Polish pages live at the root, English pages under /en/, with the same English slugs.\n- Results are a snapshot of public registers, not legal advice.\n- [Source code](https://github.com/dawidolko/Verifirm-Platform-Preact)\n`,
 );
 
 copyFileSync(resolve('CNAME'), join(DIST, 'CNAME'));
