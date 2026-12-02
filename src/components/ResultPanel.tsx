@@ -1,8 +1,15 @@
 /*
  * Lookup result: verdict stamp, reasons, company card, one row per register with its own
- * status and official link, and the change timeline. All values are rendered as text nodes.
+ * status and official link, and the change timeline. Register codes go through the data
+ * dictionaries so the card reads in the page language. All values are rendered as text nodes.
  */
 import type { LookupResponse, RegisterFinding, RegisterStatus } from '../../worker/src/types';
+import {
+  entityStatusName,
+  formatShareCapital,
+  legalFormName,
+  vatStatusName,
+} from '../lib/dictionaries';
 import { hasKey, t, type Locale, type MessageKey } from '../lib/i18n';
 import { formatDate, formatDateTime, safeRegisterUrl } from '../lib/safe';
 import { Icon } from './Icon';
@@ -24,7 +31,7 @@ const REGISTER_HOMES: Record<RegisterFinding['source'], string> = {
   ceidg: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/search.aspx',
 };
 
-const STATUS_CLASS: Record<RegisterStatus, string> = {
+export const STATUS_CLASS: Record<RegisterStatus, string> = {
   ok: 'badge-ok',
   warning: 'badge-warn',
   danger: 'badge-stop',
@@ -64,14 +71,15 @@ export function ResultPanel({ locale, result }: { locale: Locale; result: Lookup
   const { company } = result;
   const rows: { key: MessageKey; value: string | null }[] = [
     { key: 'card.name', value: company.name },
-    { key: 'card.legalForm', value: company.legalForm },
+    { key: 'card.legalForm', value: legalFormName(company.legalForm, locale) },
+    { key: 'card.status', value: entityStatusName(company.status, locale) },
     { key: 'card.nip', value: company.nip },
     { key: 'card.krs', value: company.krs },
     { key: 'card.regon', value: company.regon },
     { key: 'card.lei', value: company.lei },
     { key: 'card.address', value: company.address },
-    { key: 'card.shareCapital', value: company.shareCapital },
-    { key: 'card.vatStatus', value: company.vatStatus },
+    { key: 'card.shareCapital', value: formatShareCapital(company.shareCapital, locale) },
+    { key: 'card.vatStatus', value: vatStatusName(company.vatStatus, locale) },
   ];
   const reasons = result.reasons
     .map((reason) => reasonText(locale, reason))

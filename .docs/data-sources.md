@@ -17,3 +17,7 @@ Refresh: live, on each search.
 - A source that needs a key is called only by a job or the Worker, never by the browser.
 - Each job stays well inside the source's free limits and caches what it can.
 - Each screen shows the source's attribution and the time of the last update.
+
+## Language of the data
+
+Registers answer in Polish capitals (KRS legal forms such as `SPÓŁKA AKCYJNA`), Polish words (`Czynny`, `AKTYWNY`, `WYKRESLONY`) or English codes (GLEIF `ACTIVE`). The company card never shows these raw: `src/lib/dictionaries.ts` maps them to keys in `lang/pl.json` and `lang/en.json` (`legalForm.*`, `vatStatus.*`, `entity.*`) and formats share capital with `Intl.NumberFormat` for the page language. An unknown value falls back to the register's wording in sentence case. Company names and addresses stay exactly as the register gives them.

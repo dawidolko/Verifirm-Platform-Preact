@@ -1,6 +1,7 @@
 /*
  * Home page: hero with the search widget, result panel, how a check works, what each register
- * tells you, live data status, example verdicts, FAQ and the support call to action.
+ * tells you (a card rail), live data status, a rail of example checks, FAQ and the support
+ * call to action.
  */
 import { useRef, useState } from 'preact/hooks';
 import type { LookupResponse } from '../../worker/src/types';
@@ -15,11 +16,13 @@ import {
   SupportCta,
   RegisterCard,
 } from '../components/Blocks';
+import { Carousel } from '../components/Carousel';
+import { ExampleCard } from '../components/ExampleCard';
 import { Hero } from '../components/Hero';
 import { Icon, type IconName } from '../components/Icon';
 import { ResultPanel } from '../components/ResultPanel';
 import { SearchWidget, type WidgetState } from '../components/SearchWidget';
-import { Stamp } from '../components/Stamp';
+import { EXAMPLE_CASES } from '../lib/examples';
 import { LookupError, runLookup } from '../lib/lookup';
 import { REGISTERS } from '../lib/registers-info';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
@@ -131,13 +134,13 @@ export function Home({ locale }: { locale: Locale }) {
             title={t(locale, 'regs.title')}
             lead={t(locale, 'regs.lead')}
           />
-          <div class="card-grid">
-            {REGISTERS.map((info, index) => (
-              <Reveal key={info.id} delay={index % 3}>
+          <Carousel locale={locale} label={t(locale, 'regs.cardsLabel')}>
+            {REGISTERS.map((info) => (
+              <li key={info.id}>
                 <RegisterCard locale={locale} info={info} />
-              </Reveal>
+              </li>
             ))}
-          </div>
+          </Carousel>
         </section>
 
         <section id="live" class="section" aria-labelledby="live-title">
@@ -158,17 +161,13 @@ export function Home({ locale }: { locale: Locale }) {
             title={t(locale, 'examplesTeaser.title')}
             lead={t(locale, 'examplesTeaser.lead')}
           />
-          <div class="stamp-row">
-            <Reveal>
-              <Stamp locale={locale} level="clear" example />
-            </Reveal>
-            <Reveal delay={1}>
-              <Stamp locale={locale} level="check" example />
-            </Reveal>
-            <Reveal delay={2}>
-              <Stamp locale={locale} level="stop" example />
-            </Reveal>
-          </div>
+          <Carousel locale={locale} label={t(locale, 'examplesTeaser.cardsLabel')} wide>
+            {EXAMPLE_CASES.map((example) => (
+              <li key={example.id}>
+                <ExampleCard locale={locale} example={example} />
+              </li>
+            ))}
+          </Carousel>
           <p class="section-link">
             <a class="link-arrow" href={pagePath(locale, 'examples')}>
               {t(locale, 'examplesTeaser.more')}

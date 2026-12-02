@@ -1,5 +1,5 @@
 /*
- * Reusable page building blocks: reveal wrapper, section heading, page header, the sidebar
+ * Reusable page building blocks: reveal wrapper, section heading, the sidebar
  * layout, register cards, source status panel, FAQ, support call to action and the
  * "next steps" strip shown before every footer.
  */
@@ -37,31 +37,6 @@ export function SectionHeading({ id, title, lead }: { id: string; title: string;
       <h2 id={`${id}-title`}>{title}</h2>
       {lead ? <p class="lead-sm">{lead}</p> : null}
     </header>
-  );
-}
-
-export function PageHeader({
-  locale,
-  eyebrow,
-  title,
-  lead,
-  updated,
-}: {
-  locale: Locale;
-  eyebrow: MessageKey;
-  title: MessageKey;
-  lead: MessageKey;
-  updated?: string;
-}) {
-  return (
-    <section class="page-header" aria-labelledby="page-title">
-      <div class="container">
-        <p class="eyebrow">{t(locale, eyebrow)}</p>
-        <h1 id="page-title">{t(locale, title)}</h1>
-        <p class="lead">{t(locale, lead)}</p>
-        {updated ? <p class="page-meta">{updated}</p> : null}
-      </div>
-    </section>
   );
 }
 

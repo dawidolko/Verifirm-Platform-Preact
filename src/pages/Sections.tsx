@@ -1,12 +1,12 @@
 /*
  * Inner pages of Verifirm: How it works, Registers, Examples, Sources, Support, Accessibility
- * and the 404 page. Every long page uses the section sidebar and ends with a next-steps strip.
+ * and the 404 page. Every inner page opens with the photo header and three figures, uses the
+ * section sidebar and ends with a next-steps strip.
  */
 import { useEffect, useState } from 'preact/hooks';
 import credits from '../../data/credits.json';
 import {
   NextSteps,
-  PageHeader,
   ReachBadge,
   Reveal,
   SectionHeading,
@@ -14,17 +14,18 @@ import {
   SnapshotCard,
   SupportCta,
 } from '../components/Blocks';
+import { ExampleCard } from '../components/ExampleCard';
 import { Icon } from '../components/Icon';
+import { PageHero, type HeroFigure } from '../components/PageHero';
 import { Pagination, PAGE_SIZES } from '../components/Pagination';
 import type { SectionItem } from '../components/SectionNav';
 import { Stamp } from '../components/Stamp';
-import { statusLabel } from '../components/ResultPanel';
 import { EXAMPLE_CASES } from '../lib/examples';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath } from '../lib/routes';
 import { REGISTERS } from '../lib/registers-info';
 import { formatDate } from '../lib/safe';
-import { gleifSnapshot } from '../lib/snapshot';
+import { gleifSnapshot, isStale } from '../lib/snapshot';
 import {
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
@@ -34,6 +35,31 @@ import {
 import type { VerdictLevel } from '../../worker/src/types';
 
 const LEVELS: readonly VerdictLevel[] = ['clear', 'check', 'stop', 'incomplete'];
+
+const CREDIT_TEXT: Record<string, { title: MessageKey; license: MessageKey; usage: MessageKey }> = {
+  hero: { title: 'credit.hero.title', license: 'credit.hero.license', usage: 'credit.hero.usage' },
+};
+
+function leiFigure(locale: Locale): HeroFigure {
+  return {
+    icon: 'database',
+    value: gleifSnapshot.polishLeiTotal,
+    labelKey: 'pageHero.lei',
+    note: t(locale, 'pageHero.leiNote', {
+      date: formatDate(gleifSnapshot.goldenCopyPublishedAt, locale),
+    }),
+    stale: isStale(gleifSnapshot),
+  };
+}
+
+function figure(locale: Locale, icon: HeroFigure['icon'], value: number, key: string): HeroFigure {
+  return {
+    icon,
+    value,
+    labelKey: `pageHero.${key}` as MessageKey,
+    note: t(locale, `pageHero.${key}Note` as MessageKey),
+  };
+}
 
 function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
@@ -66,7 +92,19 @@ const HOW_SECTIONS: readonly SectionItem[] = [
 export function HowItWorks({ locale }: { locale: Locale }) {
   return (
     <>
-      <PageHeader locale={locale} eyebrow="how.eyebrow" title="how.pageTitle" lead="how.pageLead" />
+      <PageHero
+        locale={locale}
+        eyebrow="how.eyebrow"
+        title="how.pageTitle"
+        lead="how.pageLead"
+        focus="top"
+        overlay={<Stamp locale={locale} level="clear" example compact />}
+        figures={[
+          figure(locale, 'search', 6, 'how.kinds'),
+          figure(locale, 'shield', LEVELS.length, 'how.verdicts'),
+          figure(locale, 'lock', 0, 'how.stored'),
+        ]}
+      />
       <SidebarLayout locale={locale} items={HOW_SECTIONS}>
         <section id="steps" class="section" aria-labelledby="steps-title">
           <SectionHeading id="steps" title={t(locale, 'howPage.steps.title')} />
@@ -171,11 +209,22 @@ const REGISTER_SECTIONS: readonly SectionItem[] = [
 export function Registers({ locale }: { locale: Locale }) {
   return (
     <>
-      <PageHeader
+      <PageHero
         locale={locale}
         eyebrow="regs.eyebrow"
         title="regs.pageTitle"
         lead="regs.pageLead"
+        focus="center"
+        figures={[
+          figure(locale, 'building', REGISTERS.length, 'registers.count'),
+          figure(
+            locale,
+            'globe',
+            REGISTERS.filter((info) => info.reach === 'browser').length,
+            'registers.direct',
+          ),
+          leiFigure(locale),
+        ]}
       />
       <SidebarLayout locale={locale} items={REGISTER_SECTIONS}>
         <section id="compare" class="section" aria-labelledby="compare-title">
@@ -304,11 +353,18 @@ export function Examples({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <PageHeader
+      <PageHero
         locale={locale}
         eyebrow="examples.eyebrow"
         title="examples.pageTitle"
         lead="examples.pageLead"
+        focus="bottom"
+        overlay={<Stamp locale={locale} level="check" example compact />}
+        figures={[
+          figure(locale, 'list', EXAMPLE_CASES.length, 'examples.cases'),
+          figure(locale, 'shield', LEVELS.length, 'examples.verdicts'),
+          figure(locale, 'building', REGISTERS.length, 'examples.registers'),
+        ]}
       />
       <SidebarLayout locale={locale} items={EXAMPLE_SECTIONS}>
         <section id="read" class="section" aria-labelledby="read-title">
@@ -332,28 +388,10 @@ export function Examples({ locale }: { locale: Locale }) {
             title={t(locale, 'examplesPage.cases.title')}
             lead={t(locale, 'examplesPage.cases.lead')}
           />
-          <ul class="case-list">
+          <ul class="case-list case-grid">
             {slice.map((example) => (
-              <li key={example.id} class="card case-card">
-                <div class="case-head">
-                  <span class="badge badge-example">{t(locale, 'stamp.exampleShort')}</span>
-                  <h3>{t(locale, `example.${example.id}.title` as MessageKey)}</h3>
-                </div>
-                <p>{t(locale, `example.${example.id}.text` as MessageKey)}</p>
-                <div class="case-foot">
-                  <Stamp locale={locale} level={example.level} />
-                  <ul class="chip-list" aria-label={t(locale, 'examplesPage.registersChecked')}>
-                    {REGISTERS.filter((info) => example.findings[info.id]).map((info) => {
-                      const status = example.findings[info.id];
-                      return (
-                        <li key={info.id} class="chip">
-                          {t(locale, info.nameKey).split(' (')[0]}:{' '}
-                          {status ? statusLabel(locale, status) : ''}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+              <li key={example.id}>
+                <ExampleCard locale={locale} example={example} />
               </li>
             ))}
           </ul>
@@ -381,7 +419,7 @@ const SOURCE_SECTIONS: readonly SectionItem[] = [
 export function Sources({ locale }: { locale: Locale }) {
   return (
     <>
-      <PageHeader
+      <PageHero
         locale={locale}
         eyebrow="sources.eyebrow"
         title="sources.pageTitle"
@@ -389,6 +427,12 @@ export function Sources({ locale }: { locale: Locale }) {
         updated={t(locale, 'sources.updated', {
           date: formatDate(gleifSnapshot.fetchedAt, locale),
         })}
+        focus="center"
+        figures={[
+          figure(locale, 'building', REGISTERS.length, 'sources.registers'),
+          leiFigure(locale),
+          figure(locale, 'file', credits.length, 'sources.photos'),
+        ]}
       />
       <SidebarLayout locale={locale} items={SOURCE_SECTIONS}>
         <section id="registers" class="section" aria-labelledby="registers-title">
@@ -450,33 +494,42 @@ export function Sources({ locale }: { locale: Locale }) {
             lead={t(locale, 'sourcesPage.credits.lead')}
           />
           <ul class="credit-list">
-            {credits.map((credit) => (
-              <li key={credit.sourceUrl} class="card">
-                <h3>{credit.title}</h3>
-                <dl class="meta-list">
-                  <div>
-                    <dt>{t(locale, 'sourcesPage.credits.author')}</dt>
-                    <dd>{credit.author}</dd>
-                  </div>
-                  <div>
-                    <dt>{t(locale, 'sourcesPage.credits.license')}</dt>
-                    <dd>
-                      <a href={credit.licenseUrl} rel="noopener noreferrer" target="_blank">
-                        {credit.license}
-                      </a>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t(locale, 'sourcesPage.credits.source')}</dt>
-                    <dd>
-                      <a href={credit.sourceUrl} rel="noopener noreferrer" target="_blank">
-                        Wikimedia Commons
-                      </a>
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
+            {credits.map((credit) => {
+              const text = CREDIT_TEXT[credit.id];
+              return (
+                <li key={credit.sourceUrl} class="card">
+                  <h3>{text ? t(locale, text.title) : credit.title}</h3>
+                  <dl class="meta-list">
+                    <div>
+                      <dt>{t(locale, 'sourcesPage.credits.author')}</dt>
+                      <dd>{credit.author}</dd>
+                    </div>
+                    <div>
+                      <dt>{t(locale, 'sourcesPage.credits.license')}</dt>
+                      <dd>
+                        <a href={credit.licenseUrl} rel="noopener noreferrer" target="_blank">
+                          {text ? t(locale, text.license) : credit.license}
+                        </a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t(locale, 'sourcesPage.credits.source')}</dt>
+                      <dd>
+                        <a href={credit.sourceUrl} rel="noopener noreferrer" target="_blank">
+                          Wikimedia Commons
+                        </a>
+                      </dd>
+                    </div>
+                    {text ? (
+                      <div>
+                        <dt>{t(locale, 'sourcesPage.credits.usage')}</dt>
+                        <dd>{t(locale, text.usage)}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
@@ -499,11 +552,17 @@ const SUPPORT_SECTIONS: readonly SectionItem[] = [
 export function Support({ locale }: { locale: Locale }) {
   return (
     <>
-      <PageHeader
+      <PageHero
         locale={locale}
         eyebrow="support.eyebrow"
         title="support.pageTitle"
         lead="support.pageLead"
+        focus="top"
+        figures={[
+          figure(locale, 'lock', 0, 'support.ads'),
+          figure(locale, 'heart', 0, 'support.paid'),
+          figure(locale, 'globe', 2, 'support.languages'),
+        ]}
       />
       <SidebarLayout locale={locale} items={SUPPORT_SECTIONS}>
         <section id="why" class="section" aria-labelledby="why-title">
@@ -591,11 +650,17 @@ const A11Y_SECTIONS: readonly SectionItem[] = [
 export function Accessibility({ locale }: { locale: Locale }) {
   return (
     <>
-      <PageHeader
+      <PageHero
         locale={locale}
         eyebrow="a11y.eyebrow"
         title="a11y.pageTitle"
         lead="a11y.pageLead"
+        focus="bottom"
+        figures={[
+          figure(locale, 'check', 0, 'a11y.violations'),
+          figure(locale, 'list', 320, 'a11y.width'),
+          figure(locale, 'shield', 2, 'a11y.themes'),
+        ]}
       />
       <SidebarLayout locale={locale} items={A11Y_SECTIONS}>
         <section id="commitment" class="section" aria-labelledby="commitment-title">

@@ -123,13 +123,11 @@ export function buildHead(locale: Locale, id: PageId): string {
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
   );
-  if (id === 'home') {
+  if (id !== 'not-found') {
     lines.push(
       '<link rel="preload" as="image" type="image/avif" href="/img/hero-800.avif" imagesrcset="/img/hero-480.avif 480w, /img/hero-800.avif 800w, /img/hero-1200.avif 1200w" imagesizes="(min-width: 60rem) 40vw, 100vw" fetchpriority="high" />',
+      `<script type="application/ld+json">${jsonLd(locale, id)}</script>`,
     );
-  }
-  if (id !== 'not-found') {
-    lines.push(`<script type="application/ld+json">${jsonLd(locale, id)}</script>`);
   }
   return lines.join('\n    ');
 }

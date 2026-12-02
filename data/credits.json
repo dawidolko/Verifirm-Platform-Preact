@@ -1,11 +1,12 @@
 [
   {
+    "id": "hero",
     "file": "public/img/hero-*.avif, hero-*.webp, hero-*.jpg",
     "title": "2022 Warszawa widok z PKiN na okolice ronda Daszyńskiego, 1.jpg (cropped, resized)",
     "author": "Cybularny",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022_Warszawa_widok_z_PKiN_na_okolice_ronda_Daszy%C5%84skiego,_1.jpg",
     "license": "CC0 1.0 Universal (public domain dedication)",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "usage": "Home page hero"
+    "usage": "Header photo on every page"
   }
 ]

@@ -143,7 +143,12 @@ async function testOverflow(browser, baseUrl) {
           for (const node of document.querySelectorAll('body *')) {
             const style = getComputedStyle(node);
             if (style.display === 'none' || style.visibility === 'hidden') continue;
-            if (node.closest('.table-scroll, #a11y-panel, [class*="a11yp"], .sr-only')) continue;
+            if (
+              node.closest(
+                '.table-scroll, .carousel-track, #a11y-panel, [class*="a11yp"], .sr-only',
+              )
+            )
+              continue;
             const rect = node.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) continue;
             if (rect.right > vw + 1 || rect.left < -1)
@@ -266,7 +271,7 @@ async function testDirectLookup(browser, baseUrl) {
   assert.equal(await page.locator('button[type="submit"]').isDisabled(), true);
   assert.ok(await page.locator('text=Invalid checksum').count());
   await page.click('text=Try an example');
-  assert.ok(await page.locator('.api-pill', { hasText: 'API not connected yet' }).count());
+  assert.ok(await page.locator('.api-pill', { hasText: 'Direct mode: 3 of 5 registers' }).count());
   await page.click('button[type="submit"]');
   await page.waitForSelector('#result-heading');
   assert.ok(await page.locator('.stamp-check, .stamp-clear').count());

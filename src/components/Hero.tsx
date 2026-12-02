@@ -1,6 +1,7 @@
 /*
  * Home hero: headline, search widget, licensed photograph of a business district with an
- * example verdict stamp, and four live tiles. The stamp is labelled as an example.
+ * example verdict stamp, and four live tiles. The stamp is labelled as an example. The
+ * picture and the tile are shared with the inner-page header.
  */
 import type { ComponentChildren } from 'preact';
 import { useCountUp } from '../lib/hooks';
@@ -10,7 +11,7 @@ import { gleifSnapshot, isStale } from '../lib/snapshot';
 import { Icon, type IconName } from './Icon';
 import { Stamp } from './Stamp';
 
-function Tile({
+export function Tile({
   locale,
   icon,
   value,
@@ -47,6 +48,33 @@ function Tile({
   );
 }
 
+export function HeroPicture({ alt }: { alt: string }) {
+  return (
+    <picture>
+      <source
+        type="image/avif"
+        srcset="/img/hero-480.avif 480w, /img/hero-800.avif 800w, /img/hero-1200.avif 1200w"
+        sizes="(min-width: 60rem) 40vw, 100vw"
+      />
+      <source
+        type="image/webp"
+        srcset="/img/hero-480.webp 480w, /img/hero-800.webp 800w, /img/hero-1200.webp 1200w"
+        sizes="(min-width: 60rem) 40vw, 100vw"
+      />
+      <img
+        src="/img/hero-800.jpg"
+        srcset="/img/hero-480.jpg 480w, /img/hero-800.jpg 800w, /img/hero-1200.jpg 1200w"
+        sizes="(min-width: 60rem) 40vw, 100vw"
+        width="800"
+        height="857"
+        alt={alt}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  );
+}
+
 export function Hero({ locale, widget }: { locale: Locale; widget: ComponentChildren }) {
   const snapshotDate = formatDate(gleifSnapshot.goldenCopyPublishedAt, locale);
   return (
@@ -60,28 +88,7 @@ export function Hero({ locale, widget }: { locale: Locale; widget: ComponentChil
         </div>
 
         <div class="hero-visual">
-          <picture>
-            <source
-              type="image/avif"
-              srcset="/img/hero-480.avif 480w, /img/hero-800.avif 800w, /img/hero-1200.avif 1200w"
-              sizes="(min-width: 60rem) 40vw, 100vw"
-            />
-            <source
-              type="image/webp"
-              srcset="/img/hero-480.webp 480w, /img/hero-800.webp 800w, /img/hero-1200.webp 1200w"
-              sizes="(min-width: 60rem) 40vw, 100vw"
-            />
-            <img
-              src="/img/hero-800.jpg"
-              srcset="/img/hero-480.jpg 480w, /img/hero-800.jpg 800w, /img/hero-1200.jpg 1200w"
-              sizes="(min-width: 60rem) 40vw, 100vw"
-              width="800"
-              height="857"
-              alt={t(locale, 'hero.imageAlt')}
-              fetchpriority="high"
-              decoding="async"
-            />
-          </picture>
+          <HeroPicture alt={t(locale, 'hero.imageAlt')} />
           <div class="hero-stamp">
             <Stamp locale={locale} level="clear" example animate />
             <ul class="mini-checks" aria-label={t(locale, 'hero.exampleChecks')}>
