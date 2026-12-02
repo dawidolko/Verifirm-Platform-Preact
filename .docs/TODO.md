@@ -2,11 +2,11 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-02, v0.3.0)
+## State (2026-12-02, v0.3.1)
 
-Reviewed and rebuilt. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.
+Reviewed and rebuilt; 0.3.1 adds Polish data dictionaries, photo headers on every page and card rails. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.
 
-Owner actions left: deploy the Worker (`cd worker && npx wrangler deploy`), set the `CEIDG_API_TOKEN` Worker secret, set `VITE_WORKER_URL` for the build (or the constant in `src/lib/config.ts`), give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
+Owner actions left: create the `v0.3.1` tag, deploy the Worker (`cd worker && npx wrangler deploy`), set the `CEIDG_API_TOKEN` Worker secret, set `VITE_WORKER_URL` for the build (or the constant in `src/lib/config.ts`), give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
 
 Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
 

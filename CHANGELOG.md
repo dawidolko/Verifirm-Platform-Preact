@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.1 (2026-12-02)
+
+Polish language audit and a richer interface.
+
+### Fixed
+
+- The Polish version no longer uses "Worker", "API", "proxy", "CORS" or a secret's name in visible text; it speaks of "nasz serwer pośredniczący", "interfejs" and "klucz dostępu". The English copy follows the same plain wording.
+- Register data on the company card is read through dictionaries (`src/lib/dictionaries.ts`): KRS legal forms in sentence case in Polish and translated in English, VAT statuses ("Czynny podatnik VAT" / "Active VAT taxpayer"), entity statuses from KRS, GLEIF and CEIDG, and share capital formatted per locale ("3 937 072 437,00 zł").
+- A register answer without a known status code showed the raw word "found"; it now reads "Znaleziono wpis w rejestrze".
+- The photo credit (title, licence, use) is shown in the page language.
+
+### New
+
+- Every inner page opens with the dark photo header and three figures that count up (registers, verdicts, LEI entities from the GLEIF snapshot, test results), with an example verdict stamp on the photo where it fits; the hero image is preloaded on every page.
+- Home page card rails for the five registers and all twelve example checks: scroll-snap, previous/next buttons in the heading row that switch off at the ends, Left/Right arrows on the focused rail, swipe, no smooth scroll under `prefers-reduced-motion`.
+- Example check cards with a compact verdict stamp, a coloured top edge per verdict and a status badge per register; the Examples page shows them in a responsive grid.
+
+### Changed
+
+- The e2e overflow check skips cards that sit inside a horizontal rail (page overflow is still asserted), and the direct-mode label check uses the new wording.
+
 ## 0.3.0 (2026-12-02)
 
 Review of the 0.2.0 work and a full rebuild of the front end.
