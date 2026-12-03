@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (2026-12-03)
+
+- Type with an idea: Source Serif 4 for titles, as on a register extract, and Public Sans, a typeface made for government services, for everything else; both self-hosted.
+- The language and theme switches form one toolbar of equal 44 px cells; square-cut corners (3 px controls, 6 px cards) replace the rounded pills; labels are in sentence case and only stamps keep capitals.
+- The pagination select draws its own chevron with room around it; the accessibility panel uses the site's teal.
+- `llms.txt` lists every page as a titled link.
+
 ## 0.3.1 (2026-12-02)
 
 Polish language audit, a richer interface and a keyless register set.

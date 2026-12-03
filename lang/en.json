@@ -482,5 +482,6 @@
   "finding.check_in_register": "This register does not answer web pages. Open it with the link below and enter the number.",
   "reach.register": "Link to the register",
   "example.leiInactive.title": "An LEI code of an inactive entity",
-  "example.leiInactive.text": "GLEIF shows the entity as inactive, for example after a merger or liquidation. Ask who took over its obligations and check that company in KRS."
+  "example.leiInactive.text": "GLEIF shows the entity as inactive, for example after a merger or liquidation. Ask who took over its obligations and check that company in KRS.",
+  "nav.settings": "Site settings"
 }
