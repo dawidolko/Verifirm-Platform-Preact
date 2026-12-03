@@ -4,6 +4,7 @@
 import { hydrate, render } from 'preact';
 import { App } from './App';
 import { localeFromPath, parsePath } from './lib/routes';
+import './styles/fonts.css';
 import './styles/base.css';
 
 const root = document.getElementById('app');

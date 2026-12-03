@@ -482,5 +482,6 @@
   "finding.check_in_register": "Ten rejestr nie odpowiada stronom internetowym. Otwórz go linkiem poniżej i wpisz numer.",
   "reach.register": "Link do rejestru",
   "example.leiInactive.title": "Kod LEI podmiotu nieaktywnego",
-  "example.leiInactive.text": "GLEIF pokazuje podmiot jako nieaktywny, na przykład po połączeniu albo likwidacji. Zapytaj, kto przejął jego zobowiązania, i sprawdź tę firmę w KRS."
+  "example.leiInactive.text": "GLEIF pokazuje podmiot jako nieaktywny, na przykład po połączeniu albo likwidacji. Zapytaj, kto przejął jego zobowiązania, i sprawdź tę firmę w KRS.",
+  "nav.settings": "Ustawienia strony"
 }

@@ -1,7 +1,11 @@
 /*
- * Verifirm styles. Identity: a trust document. Warm paper, deep ink, a teal seal and a
- * verdict stamp. Light and dark themes through custom properties, system fonts only,
- * transform and opacity animations that switch off under prefers-reduced-motion.
+ * Verifirm styles. Identity: a register extract with an official stamp. Warm paper, deep
+ * ink, a teal seal and a verdict stamp; sober colour, ruled fields, square-cut corners
+ * (3px on controls, 6px on cards) as on a printed form. Source Serif 4 sets the titles the
+ * way an extract's headings are set; Public Sans, a typeface made for government
+ * services, sets everything else, with tabular figures for every identifier. Stamps stay
+ * in capitals because stamps are; nothing else is. Light and dark themes through custom
+ * properties; transform and opacity animations switch off under prefers-reduced-motion.
  */
 
 :root {
@@ -35,12 +39,14 @@
   --info-ink: #24312d;
   --info-line: #7f918a;
   --shadow: 0 1px 2px rgb(20 33 30 / 8%), 0 8px 24px rgb(20 33 30 / 8%);
-  --radius: 0.9rem;
-  --radius-sm: 0.55rem;
+  --radius: 6px;
+  --radius-sm: 3px;
+  --control-h: 2.75rem;
   --header-h: 4rem;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23475852' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+  --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'Public Sans', system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -69,6 +75,7 @@
   --info-ink: #d5dfda;
   --info-line: #5a6e67;
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23aab9b3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -290,8 +297,49 @@ main:focus {
 .header-tools {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   margin-left: auto;
+}
+
+.toolbar {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.toolbar .tool-btn {
+  min-height: calc(var(--control-h) - 2px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.toolbar .tool-btn + .tool-btn {
+  border-left: 1px solid var(--line);
+}
+
+.toolbar .tool-btn:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.toolbar .tool-btn:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.toolbar .tool-btn:hover {
+  color: var(--accent-strong);
+  background: var(--bg-alt);
+}
+
+.toolbar .tool-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+.lang-code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 .tool-btn {
@@ -460,7 +508,7 @@ main:focus {
   align-items: center;
   gap: 0.35rem;
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.5;
@@ -593,10 +641,8 @@ main:focus {
 
 .eyebrow {
   margin: 0 0 0.6rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 650;
   color: var(--accent-strong);
 }
 
@@ -758,7 +804,7 @@ main:focus {
   align-items: center;
   gap: 0.45rem;
   padding: 0.2rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 700;
   background: var(--info-bg);
@@ -1219,10 +1265,8 @@ main:focus {
 }
 
 .detail-list dt {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 650;
   color: var(--accent-strong);
 }
 
@@ -1267,9 +1311,8 @@ td {
 
 thead th {
   background: var(--bg-alt);
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 650;
 }
 
 tbody tr:last-child th,
@@ -1414,10 +1457,8 @@ tbody th {
 
   .toc-title {
     margin: 0 0 0.4rem 0.9rem;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.95rem;
+    font-weight: 650;
     color: var(--muted);
   }
 
@@ -1806,10 +1847,8 @@ tbody th {
 }
 
 .meta-list dt {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 650;
   color: var(--muted);
 }
 
@@ -1952,8 +1991,13 @@ tbody th {
 }
 
 .pagination-size select {
-  min-height: 2.5rem;
-  padding: 0 0.6rem;
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 2.5rem 0 0.75rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -2151,10 +2195,8 @@ tbody th {
 .footer-heading {
   margin: 0 0 0.6rem;
   font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 650;
   color: var(--footer-muted);
 }
 

@@ -80,25 +80,29 @@ export function Header({ locale, page }: { locale: Locale; page: PageId }) {
         </nav>
 
         <div class="header-tools">
-          <a
-            class="tool-btn lang-link"
-            href={pagePath(other, otherPage)}
-            hreflang={other}
-            lang={other}
-            aria-label={t(locale, 'nav.langSwitchLabel')}
-          >
-            {t(locale, 'nav.langSwitch')}
-          </a>
-          <button
-            type="button"
-            class="tool-btn icon-btn"
-            id="theme-toggle"
-            aria-label={t(locale, 'nav.themeToggle')}
-            aria-pressed={theme === 'dark'}
-            onClick={flipTheme}
-          >
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-          </button>
+          <div class="toolbar" role="group" aria-label={t(locale, 'nav.settings')}>
+            <a
+              class="tool-btn lang-link"
+              href={pagePath(other, otherPage)}
+              hreflang={other}
+              lang={other}
+            >
+              <span class="lang-code" aria-hidden="true">
+                {other.toUpperCase()}
+              </span>
+              <span class="sr-only">{t(locale, 'nav.langSwitchLabel')}</span>
+            </a>
+            <button
+              type="button"
+              class="tool-btn icon-btn"
+              id="theme-toggle"
+              aria-label={t(locale, 'nav.themeToggle')}
+              aria-pressed={theme === 'dark'}
+              onClick={flipTheme}
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+            </button>
+          </div>
           <button
             type="button"
             class="tool-btn icon-btn mobile-only"
