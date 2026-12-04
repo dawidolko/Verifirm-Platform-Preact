@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased (2026-12-03)
+## Unreleased (2026-12-04)
+
+- The home photo carries a specimen result slip: the example stamp pressed onto a paper sheet with three ruled register rows. The four live figures sit in one ruled strip instead of four separate boxes.
+- Inner pages drop the repeated photo and the eyebrow that only repeated the menu label; their three figures sit in a summary slip, with the example stamp where the page had one.
+- Register details, the company card and the GLEIF snapshot read like an extract: label column, ruled rows, and a bar with the issued and other LEI counts so the snapshot card has no empty bottom.
+- Comparison, checksum and source tables stack into labelled blocks on phones instead of squeezing three columns into 390 px.
+- Form: inputs and buttons share the 44 px height, the empty status line no longer leaves a gap, the buttons form an even grid and the disabled check button reads as inactive instead of faded. The identifier placeholder fits a phone.
+- Fixed: the support cards were laid out in one row (a flex rule meant for wrappers hit the card), finding rows wrapped their badges unevenly, the footer rule ran past the content edge, the "what next" cards pushed short texts down, and the example cards had a stray coloured top bar next to the stamp.
+- Metric-matched local fallbacks for both web fonts, so the swap does not move the layout.
+
+## Earlier (2026-12-03)
 
 - Type with an idea: Source Serif 4 for titles, as on a register extract, and Public Sans, a typeface made for government services, for everything else; both self-hosted.
 - The language and theme switches form one toolbar of equal 44 px cells; square-cut corners (3 px controls, 6 px cards) replace the rounded pills; labels are in sentence case and only stamps keep capitals.

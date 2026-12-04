@@ -55,3 +55,22 @@
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
+
+/* Metric-matched local fallbacks, measured against the web fonts, so the swap does not shift the layout. */
+@font-face {
+  font-family: 'Public Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 104.34%;
+  ascent-override: 91.05%;
+  descent-override: 22.04%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia'), local('Gelasio');
+  size-adjust: 94.38%;
+  ascent-override: 110.19%;
+  descent-override: 36.02%;
+  line-gap-override: 0%;
+}
