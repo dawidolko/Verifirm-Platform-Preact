@@ -1,7 +1,8 @@
 /*
- * Home hero: headline, search widget, licensed photograph of a business district with an
- * example verdict stamp, and four live tiles. The stamp is labelled as an example. The
- * picture and the tile are shared with the inner-page header.
+ * Home hero: headline, search widget, licensed photograph of a business district with a
+ * specimen result slip (an example verdict stamp over three ruled register rows) and a
+ * ruled strip of four live figures. The slip is labelled as an example. The figure tile is
+ * shared with the inner-page summary slip.
  */
 import type { ComponentChildren } from 'preact';
 import { useCountUp } from '../lib/hooks';
@@ -90,20 +91,30 @@ export function Hero({ locale, widget }: { locale: Locale; widget: ComponentChil
 
         <div class="hero-visual">
           <HeroPicture alt={t(locale, 'hero.imageAlt')} />
-          <div class="hero-stamp">
+          <div class="hero-stamp specimen">
             <Stamp locale={locale} level="clear" example animate />
+            <p class="specimen-title">{t(locale, 'hero.specimenTitle')}</p>
             <ul class="mini-checks" aria-label={t(locale, 'hero.exampleChecks')}>
               <li>
-                <Icon name="check" size={16} />
-                {t(locale, 'hero.checkVat')}
+                <span>{t(locale, 'hero.rowKrs')}</span>
+                <span class="mini-check-value">
+                  <Icon name="check" size={16} />
+                  {t(locale, 'hero.checkKrs')}
+                </span>
               </li>
               <li>
-                <Icon name="check" size={16} />
-                {t(locale, 'hero.checkKrs')}
+                <span>{t(locale, 'hero.rowVat')}</span>
+                <span class="mini-check-value">
+                  <Icon name="check" size={16} />
+                  {t(locale, 'hero.checkVat')}
+                </span>
               </li>
               <li>
-                <Icon name="check" size={16} />
-                {t(locale, 'hero.checkAccount')}
+                <span>{t(locale, 'hero.rowAccount')}</span>
+                <span class="mini-check-value">
+                  <Icon name="check" size={16} />
+                  {t(locale, 'hero.checkAccount')}
+                </span>
               </li>
             </ul>
           </div>

@@ -112,6 +112,32 @@ export function SnapshotCard({ locale }: { locale: Locale }) {
           count: formatNumber(gleifSnapshot.polishLeiIssued, locale),
         })}
       </p>
+      <svg class="share-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="share-bar-track" width="100" height="6" />
+        <rect
+          class="share-bar-fill"
+          width={Math.round((gleifSnapshot.polishLeiIssued / gleifSnapshot.polishLeiTotal) * 100)}
+          height="6"
+        />
+      </svg>
+      <dl class="share-list">
+        <div>
+          <dt>
+            <span class="share-key share-key-on" aria-hidden="true" />
+            {t(locale, 'live.shareIssued')}
+          </dt>
+          <dd>{formatNumber(gleifSnapshot.polishLeiIssued, locale)}</dd>
+        </div>
+        <div>
+          <dt>
+            <span class="share-key" aria-hidden="true" />
+            {t(locale, 'live.shareOther')}
+          </dt>
+          <dd>
+            {formatNumber(gleifSnapshot.polishLeiTotal - gleifSnapshot.polishLeiIssued, locale)}
+          </dd>
+        </div>
+      </dl>
       <p class="source-line">
         <Icon name="database" size={16} />
         <span>

@@ -94,10 +94,8 @@ export function HowItWorks({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="how.eyebrow"
         title="how.pageTitle"
         lead="how.pageLead"
-        focus="top"
         overlay={<Stamp locale={locale} level="clear" example compact />}
         figures={[
           figure(locale, 'search', 6, 'how.kinds'),
@@ -132,7 +130,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
             tabIndex={0}
             aria-label={t(locale, 'howPage.checksums.title')}
           >
-            <table>
+            <table class="stack-table">
               <caption class="sr-only">{t(locale, 'howPage.checksums.title')}</caption>
               <thead>
                 <tr>
@@ -144,7 +142,9 @@ export function HowItWorks({ locale }: { locale: Locale }) {
                 {(['nip', 'krs', 'regon', 'vat', 'lei', 'nrb'] as const).map((id) => (
                   <tr key={id}>
                     <th scope="row">{t(locale, `howPage.checksums.${id}.name` as MessageKey)}</th>
-                    <td>{t(locale, `howPage.checksums.${id}.rule` as MessageKey)}</td>
+                    <td data-label={t(locale, 'howPage.checksums.colRule')}>
+                      {t(locale, `howPage.checksums.${id}.rule` as MessageKey)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -210,10 +210,8 @@ export function Registers({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="regs.eyebrow"
         title="regs.pageTitle"
         lead="regs.pageLead"
-        focus="center"
         figures={[
           figure(locale, 'building', REGISTERS.length, 'registers.count'),
           figure(
@@ -238,7 +236,7 @@ export function Registers({ locale }: { locale: Locale }) {
             tabIndex={0}
             aria-label={t(locale, 'regsPage.compare.title')}
           >
-            <table>
+            <table class="stack-table">
               <caption class="sr-only">{t(locale, 'regsPage.compare.title')}</caption>
               <thead>
                 <tr>
@@ -253,8 +251,10 @@ export function Registers({ locale }: { locale: Locale }) {
                     <th scope="row">
                       <a href={`#${info.anchor}`}>{t(locale, info.nameKey)}</a>
                     </th>
-                    <td>{t(locale, info.shortKey)}</td>
-                    <td>
+                    <td data-label={t(locale, 'regsPage.colAnswers')}>
+                      {t(locale, info.shortKey)}
+                    </td>
+                    <td data-label={t(locale, 'regsPage.colReach')}>
                       <ReachBadge locale={locale} reach={info.reach} />
                     </td>
                   </tr>
@@ -354,10 +354,8 @@ export function Examples({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="examples.eyebrow"
         title="examples.pageTitle"
         lead="examples.pageLead"
-        focus="bottom"
         overlay={<Stamp locale={locale} level="check" example compact />}
         figures={[
           figure(locale, 'list', EXAMPLE_CASES.length, 'examples.cases'),
@@ -420,13 +418,11 @@ export function Sources({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="sources.eyebrow"
         title="sources.pageTitle"
         lead="sources.pageLead"
         updated={t(locale, 'sources.updated', {
           date: formatDate(gleifSnapshot.fetchedAt, locale),
         })}
-        focus="center"
         figures={[
           figure(locale, 'building', REGISTERS.length, 'sources.registers'),
           leiFigure(locale),
@@ -446,7 +442,7 @@ export function Sources({ locale }: { locale: Locale }) {
             tabIndex={0}
             aria-label={t(locale, 'sourcesPage.registers.title')}
           >
-            <table>
+            <table class="stack-table">
               <caption class="sr-only">{t(locale, 'sourcesPage.registers.title')}</caption>
               <thead>
                 <tr>
@@ -460,11 +456,11 @@ export function Sources({ locale }: { locale: Locale }) {
                 {REGISTERS.map((info) => (
                   <tr key={info.id}>
                     <th scope="row">{t(locale, info.nameKey)}</th>
-                    <td>{t(locale, info.accessKey)}</td>
-                    <td>
+                    <td data-label={t(locale, 'regsPage.access')}>{t(locale, info.accessKey)}</td>
+                    <td data-label={t(locale, 'regsPage.colReach')}>
                       <ReachBadge locale={locale} reach={info.reach} />
                     </td>
-                    <td class="link-cell">
+                    <td class="link-cell" data-label={t(locale, 'sourcesPage.colLinks')}>
                       <ExternalLink href={info.homeUrl}>
                         {t(locale, 'regsPage.official')}
                       </ExternalLink>
@@ -553,10 +549,8 @@ export function Support({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="support.eyebrow"
         title="support.pageTitle"
         lead="support.pageLead"
-        focus="top"
         figures={[
           figure(locale, 'lock', 0, 'support.ads'),
           figure(locale, 'heart', 0, 'support.paid'),
@@ -651,10 +645,8 @@ export function Accessibility({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
-        eyebrow="a11y.eyebrow"
         title="a11y.pageTitle"
         lead="a11y.pageLead"
-        focus="bottom"
         figures={[
           figure(locale, 'check', 0, 'a11y.violations'),
           figure(locale, 'list', 320, 'a11y.width'),
