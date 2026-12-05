@@ -2,7 +2,10 @@
  * Post-build step: prerenders every route and locale to static HTML with the server bundle,
  * writes the 404 page, the redirect pages for Polish slugs, sitemap.xml and llms.txt, and
  * copies CNAME and the image credits into dist/ so GitHub Pages keeps verifirm.dawidolko.pl.
+ * A sitemap lastmod is the date of the last commit that touched the pages, or the GLEIF
+ * snapshot date on the sources page when that is newer.
  */
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -69,6 +72,24 @@ for (const entry of server.redirectEntries()) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
+
+function contentDate() {
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'lang', 'src'], {
+      encoding: 'utf8',
+    }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
+  } catch {
+    return today;
+  }
+}
+
+const pagesDate = contentDate();
+const snapshotDate = JSON.parse(
+  readFileSync(resolve('data/gleif-poland.json'), 'utf8'),
+).fetchedAt.slice(0, 10);
+const lastmod = (page) =>
+  page === 'sources' && snapshotDate > pagesDate ? snapshotDate : pagesDate;
 const urls = [];
 for (const page of server.INDEXED_PAGES) {
   for (const locale of server.LOCALES) {
@@ -80,7 +101,7 @@ for (const page of server.INDEXED_PAGES) {
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${server.pageUrl('pl', page)}" />`,
     );
     urls.push(
-      `  <url>\n    <loc>${server.pageUrl(locale, page)}</loc>\n    <lastmod>${today}</lastmod>\n${alternates.join('\n')}\n  </url>`,
+      `  <url>\n    <loc>${server.pageUrl(locale, page)}</loc>\n    <lastmod>${lastmod(page)}</lastmod>\n${alternates.join('\n')}\n  </url>`,
     );
   }
 }
