@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { replaceOnce } from './lib/inject.mjs';
 
 const DIST = resolve('dist');
 const SSR_ENTRY = resolve('.ssr/entry-server.js');
@@ -29,11 +30,13 @@ function write(relative, content) {
 }
 
 function pageHtml(locale, page) {
-  return template
-    .replace('<html lang="pl"', `<html lang="${locale}"`)
-    .replace('<!--head-->', server.buildHead(locale, page))
-    .replace('<!--theme-->', server.themeInitScript())
-    .replace('<!--app-->', server.renderPage(locale, page));
+  const steps = [
+    ['<html lang="pl"', `<html lang="${locale}"`],
+    ['<!--head-->', server.buildHead(locale, page)],
+    ['<!--theme-->', server.themeInitScript()],
+    ['<!--app-->', server.renderPage(locale, page)],
+  ];
+  return steps.reduce((html, [marker, content]) => replaceOnce(html, marker, content), template);
 }
 
 function routeFile(path) {
