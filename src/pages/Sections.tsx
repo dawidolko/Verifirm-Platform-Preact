@@ -94,6 +94,7 @@ export function HowItWorks({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="how-it-works"
         title="how.pageTitle"
         lead="how.pageLead"
         overlay={<Stamp locale={locale} level="clear" example compact />}
@@ -210,6 +211,7 @@ export function Registers({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="registers"
         title="regs.pageTitle"
         lead="regs.pageLead"
         figures={[
@@ -354,6 +356,7 @@ export function Examples({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="examples"
         title="examples.pageTitle"
         lead="examples.pageLead"
         overlay={<Stamp locale={locale} level="check" example compact />}
@@ -418,6 +421,7 @@ export function Sources({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="sources"
         title="sources.pageTitle"
         lead="sources.pageLead"
         updated={t(locale, 'sources.updated', {
@@ -549,6 +553,7 @@ export function Support({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="support"
         title="support.pageTitle"
         lead="support.pageLead"
         figures={[
@@ -645,6 +650,7 @@ export function Accessibility({ locale }: { locale: Locale }) {
     <>
       <PageHero
         locale={locale}
+        page="accessibility"
         title="a11y.pageTitle"
         lead="a11y.pageLead"
         figures={[

@@ -1,10 +1,16 @@
 /*
  * Per-page head tags for the prerendered Verifirm pages: title, description, canonical,
  * hreflang pairs, Open Graph, Twitter card, JSON-LD and the Content-Security-Policy meta.
+ * The home page carries WebSite, Person, WebApplication and an FAQPage built from the
+ * visible questions; inner pages carry a BreadcrumbList from the same trail as the visible
+ * breadcrumb. Every JSON-LD block goes through serializeJsonLd.
  */
 import { createHash } from 'node:crypto';
+import { breadcrumbTrail } from './breadcrumbs';
 import { DIRECT_REGISTER_ORIGINS, WORKER_URL } from './config';
+import { FAQ_ITEMS } from './faq';
 import { t, type MessageKey } from './i18n';
+import { serializeJsonLd } from './json-ld';
 import { INDEXED_PAGES, pageUrl, SITE_URL, type Locale, type PageId } from './routes';
 
 const OG_IMAGE = `${SITE_URL}/og-default.png`;
@@ -52,37 +58,91 @@ function pageKey(id: PageId, suffix: 'title' | 'description'): MessageKey {
   return `meta.${id}.${suffix}` as MessageKey;
 }
 
+const AUTHOR = {
+  '@type': 'Person',
+  '@id': 'https://dawidolko.pl/#person',
+  name: 'Dawid Olko',
+  url: 'https://dawidolko.pl',
+  jobTitle: 'Fullstack / AI Developer',
+  sameAs: ['https://github.com/dawidolko'],
+};
+
+function homeGraph(locale: Locale, base: Record<string, unknown>): Record<string, unknown>[] {
+  return [
+    {
+      '@type': 'WebSite',
+      name: 'Verifirm',
+      url: pageUrl(locale, 'home'),
+      inLanguage: locale,
+      description: t(locale, pageKey('home', 'description')),
+      publisher: { '@id': AUTHOR['@id'] },
+    },
+    AUTHOR,
+    {
+      ...base,
+      '@type': 'WebApplication',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' },
+      author: { '@id': AUTHOR['@id'] },
+    },
+    {
+      '@type': 'FAQPage',
+      inLanguage: locale,
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: t(locale, `faq.${item}.q` as MessageKey),
+        acceptedAnswer: { '@type': 'Answer', text: t(locale, `faq.${item}.a` as MessageKey) },
+      })),
+    },
+  ];
+}
+
+function breadcrumbList(locale: Locale, id: PageId): Record<string, unknown>[] {
+  const trail = breadcrumbTrail(locale, id);
+  if (trail.length < 2) return [];
+  return [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: trail.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: `${SITE_URL}${crumb.path}`,
+      })),
+    },
+  ];
+}
+
 function jsonLd(locale: Locale, id: PageId): string {
   const base = {
-    '@context': 'https://schema.org',
     inLanguage: locale,
     url: pageUrl(locale, id),
     name: t(locale, pageKey(id, 'title')),
     description: t(locale, pageKey(id, 'description')),
   };
-  const author = { '@type': 'Person', name: 'Dawid Olko', url: 'https://dawidolko.pl' };
-  let data: Record<string, unknown>;
+  let page: Record<string, unknown>[];
   if (id === 'home') {
-    data = {
-      ...base,
-      '@type': 'WebApplication',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' },
-      author,
-    };
+    page = homeGraph(locale, base);
   } else if (id === 'sources') {
-    data = {
-      ...base,
-      '@type': 'Dataset',
-      license: 'https://creativecommons.org/publicdomain/zero/1.0/',
-      creator: { '@type': 'Organization', name: 'Global Legal Entity Identifier Foundation' },
-      isBasedOn: 'https://api.gleif.org/',
-    };
+    page = [
+      {
+        ...base,
+        '@type': 'Dataset',
+        license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        creator: { '@type': 'Organization', name: 'Global Legal Entity Identifier Foundation' },
+        isBasedOn: 'https://api.gleif.org/',
+      },
+    ];
   } else {
-    data = { ...base, '@type': 'WebPage', isPartOf: { '@type': 'WebSite', url: SITE_URL } };
+    page = [{ ...base, '@type': 'WebPage', isPartOf: { '@type': 'WebSite', url: SITE_URL } }];
   }
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return serializeJsonLd({
+    '@context': 'https://schema.org',
+    '@graph': [...page, ...breadcrumbList(locale, id)],
+  });
 }
 
 export function buildHead(locale: Locale, id: PageId): string {

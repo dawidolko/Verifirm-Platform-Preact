@@ -4,6 +4,7 @@
  * "next steps" strip shown before every footer.
  */
 import type { ComponentChildren } from 'preact';
+import { FAQ_ITEMS } from '../lib/faq';
 import { useCountUp } from '../lib/hooks';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath, type PageId } from '../lib/routes';
@@ -178,8 +179,6 @@ export function SourceStatus({ locale }: { locale: Locale }) {
     </article>
   );
 }
-
-const FAQ_ITEMS = ['free', 'stored', 'legal', 'account', 'vies', 'sole'] as const;
 
 export function Faq({ locale }: { locale: Locale }) {
   return (

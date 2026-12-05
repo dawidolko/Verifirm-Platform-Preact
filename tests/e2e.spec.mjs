@@ -1,7 +1,7 @@
 /*
  * End-to-end Playwright suite against the built dist/ output: axe-core WCAG 2.2 AA on every page,
  * language and theme, overflow and off-screen checks from 320 to 1440 px, a crawl of internal
- * links, Polish slug redirects, reciprocal hreflang, CSP cleanliness, mobile drawer keyboard use,
+ * links, Polish slug redirects, reciprocal hreflang, breadcrumbs that match their JSON-LD, CSP cleanliness, mobile drawer keyboard use,
  * pagination state in the URL and a direct-mode lookup against mocked registers.
  */
 import assert from 'node:assert/strict';
@@ -233,6 +233,27 @@ async function testCrawl(browser, baseUrl) {
   await context.close();
 }
 
+async function testBreadcrumbs(browser, baseUrl) {
+  for (const path of ['/how-it-works/', '/en/sources/']) {
+    const { context, page } = await open(browser, baseUrl, path);
+    const { visible, listed } = await page.evaluate(() => {
+      const graph = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(
+        (node) => JSON.parse(node.textContent ?? '{}')['@graph'] ?? [],
+      );
+      const list = graph.find((item) => item['@type'] === 'BreadcrumbList');
+      return {
+        visible: [...document.querySelectorAll('.crumbs li')].map((item) =>
+          item.textContent.trim(),
+        ),
+        listed: (list?.itemListElement ?? []).map((item) => item.name),
+      };
+    });
+    assert.ok(visible.length > 1, `a visible breadcrumb on ${path}`);
+    assert.deepEqual(visible, listed, `the breadcrumb on ${path} matches its BreadcrumbList`);
+    await context.close();
+  }
+}
+
 async function testDirectLookup(browser, baseUrl) {
   const { context, page } = await open(browser, baseUrl, '/en/');
   await page.route('https://wl-api.mf.gov.pl/**', (route) =>
@@ -347,12 +368,13 @@ async function run() {
     await testAxeEverywhere(browser, baseUrl);
     await testOverflow(browser, baseUrl);
     await testCrawl(browser, baseUrl);
+    await testBreadcrumbs(browser, baseUrl);
     await testDirectLookup(browser, baseUrl);
     await testMobileMenu(browser, baseUrl);
     await testPaginationAndSidebar(browser, baseUrl);
     await testThemeAndMotion(browser, baseUrl);
     console.log(
-      'Verifirm e2e suite passed: axe WCAG 2.2 AA, overflow 320-1440, crawl, redirects, hreflang, CSP, menu, pagination, direct lookup.',
+      'Verifirm e2e suite passed: axe WCAG 2.2 AA, overflow 320-1440, crawl, redirects, hreflang, breadcrumbs, CSP, menu, pagination, direct lookup.',
     );
   } finally {
     await browser.close();

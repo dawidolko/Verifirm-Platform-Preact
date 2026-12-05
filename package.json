@@ -25,8 +25,9 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,mts,mjs,js,css,json,md,yml,html}\"",
     "test:unit": "vitest run",
     "test:e2e": "node tests/e2e.spec.mjs",
+    "test:seo": "node tests/seo.spec.mjs",
     "test": "npm run test:unit && npm run test:e2e",
-    "verify": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build",
+    "verify": "npm run check:secrets && npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build && npm run test:seo",
     "fetch:data": "node scripts/fetch/gleif-stats.mjs"
   },
   "dependencies": {
