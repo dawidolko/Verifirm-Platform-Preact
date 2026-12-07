@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../lang/en.json';
 import pl from '../lang/pl.json';
-import { GITHUB_SPONSORS_URL, PATRONITE_URL } from '../src/lib/support';
+import { BUYCOFFEE_URL, GITHUB_SPONSORS_URL, PATRONITE_URL } from '../src/lib/support';
 
 function placeholders(text: string): string[] {
   return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
@@ -24,8 +24,9 @@ describe('Verifirm i18n and support invariants', () => {
     }
   });
 
-  it('configures GitHub Sponsors and PATRONITE_URL constant', () => {
+  it('configures GitHub Sponsors, Buy Coffee and PATRONITE_URL constant', () => {
     expect(GITHUB_SPONSORS_URL).toBe('https://github.com/sponsors/dawidolko');
+    expect(BUYCOFFEE_URL).toBe('https://buycoffee.to/dawidolko');
     expect(typeof PATRONITE_URL).toBe('string');
   });
 });

@@ -20,6 +20,7 @@ import { PageHero, type HeroFigure } from '../components/PageHero';
 import { Pagination, PAGE_SIZES } from '../components/Pagination';
 import type { SectionItem } from '../components/SectionNav';
 import { Stamp } from '../components/Stamp';
+import { SupportIcon } from '../components/SupportIcon';
 import { EXAMPLE_CASES } from '../lib/examples';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath } from '../lib/routes';
@@ -27,6 +28,7 @@ import { REGISTERS } from '../lib/registers-info';
 import { formatDate } from '../lib/safe';
 import { gleifSnapshot, isStale } from '../lib/snapshot';
 import {
+  BUYCOFFEE_URL,
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
   GITHUB_SPONSORS_URL,
@@ -583,6 +585,21 @@ export function Support({ locale }: { locale: Locale }) {
                 target="_blank"
               >
                 {t(locale, 'supportPage.ways.open')}
+              </a>
+            </Reveal>
+            <Reveal class="card" delay={1}>
+              <div class="card-icon">
+                <SupportIcon name="cup" size={24} />
+              </div>
+              <h3>Buy Coffee</h3>
+              <p>{t(locale, 'supportPage.ways.coffee')}</p>
+              <a
+                class="btn btn-primary"
+                href={BUYCOFFEE_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {t(locale, 'supportPage.ways.coffeeOpen')}
               </a>
             </Reveal>
             {PATRONITE_URL ? (

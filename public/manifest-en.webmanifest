@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Verifirm: check a company before you pay it",
+  "short_name": "Verifirm",
+  "description": "Check a counterparty in KRS, the Polish VAT white list, GLEIF and VIES in one search.",
+  "start_url": "/en/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1f1a",
+  "theme_color": "#0f1f1a",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "categories": ["business", "finance", "utilities"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

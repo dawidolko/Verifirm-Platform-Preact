@@ -2,6 +2,10 @@
 
 ## Unreleased (2026-12-04)
 
+- Support: the footer has a support block with GitHub Sponsors and Buy Coffee as two equal buttons, the header has a heart "Support" pill (heart only from 960 to 1199 px) that opens a small panel with both options, the menu drawer ends with the same two options, the support page adds a Buy Coffee card, the shared floating support button sits above the accessibility button, and `.github/FUNDING.yml` lists both links. The GitHub Sponsors line left the footer's Project column, since the support block carries it.
+- Installable app: per-language web app manifests (`manifest.webmanifest` in Polish replaces `site.webmanifest`, `manifest-en.webmanifest` for `/en/`, each page links its own) with 192, 512 and maskable icons, a hand-written service worker (pages and data network-first, hashed `/assets/` files cache-first, register APIs never touched, a cache name stamped with the build version), an update notice and a footer "Install app" button shown only when the browser offers installation.
+- The footer keeps 8rem of room at the bottom up to 1360 px so the floating buttons never cover its links. The header already stayed on one line at every width; the pill keeps it so.
+
 - The home photo carries a specimen result slip: the example stamp pressed onto a paper sheet with three ruled register rows. The four live figures sit in one ruled strip instead of four separate boxes.
 - Inner pages drop the repeated photo and the eyebrow that only repeated the menu label; their three figures sit in a summary slip, with the example stamp where the page had one.
 - Register details, the company card and the GLEIF snapshot read like an extract: label column, ruled rows, and a bar with the issued and other LEI counts so the snapshot card has no empty bottom.

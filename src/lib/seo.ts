@@ -1,6 +1,7 @@
 /*
  * Per-page head tags for the prerendered Verifirm pages: title, description, canonical,
- * hreflang pairs, Open Graph, Twitter card, JSON-LD and the Content-Security-Policy meta.
+ * hreflang pairs, Open Graph, Twitter card, JSON-LD, the web app manifest of the page's
+ * language and the Content-Security-Policy meta.
  * The home page carries WebSite, Person, WebApplication and an FAQPage built from the
  * visible questions; inner pages carry a BreadcrumbList from the same trail as the visible
  * breadcrumb. Every JSON-LD block goes through serializeJsonLd.
@@ -52,6 +53,10 @@ export function contentSecurityPolicy(): string {
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; ');
+}
+
+export function manifestPath(locale: Locale): string {
+  return locale === 'en' ? '/manifest-en.webmanifest' : '/manifest.webmanifest';
 }
 
 function pageKey(id: PageId, suffix: 'title' | 'description'): MessageKey {
@@ -154,6 +159,7 @@ export function buildHead(locale: Locale, id: PageId): string {
     `<meta name="description" content="${description}" />`,
     `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy()}" />`,
     '<meta name="referrer" content="strict-origin-when-cross-origin" />',
+    `<link rel="manifest" href="${manifestPath(locale)}" />`,
   ];
   if (id === 'not-found') {
     lines.push('<meta name="robots" content="noindex" />');

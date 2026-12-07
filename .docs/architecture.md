@@ -15,3 +15,17 @@ The registers do not allow calls from a browser, so a Cloudflare Worker queries 
 - Lookups: with `WORKER_URL` empty the browser runs `worker/src/registers.ts` directly against registers that allow CORS (VAT white list, KRS, GLEIF); VIES blocks browsers, so its row has the status `manual` and a link to the register. With a Worker URL the same code runs at the edge and queries VIES too. No register needs a key; CEIDG was dropped in 0.3.1 because its API needs a token.
 - Verdict logic lives in `worker/src/verdict.ts` and is shared by both paths.
 - Privacy: no cookies, no analytics, no logs; natural persons are never profiled.
+
+## Installable app
+
+- **Manifests:** `public/manifest.webmanifest` (Polish, `start_url` `/`) and `public/manifest-en.webmanifest` (English, `start_url` `/en/`), both with `id` and `scope` `/`, standalone display, the dark ink theme colour and the 192, 512 and maskable 512 icons. `buildHead` in `src/lib/seo.ts` links the manifest of the page's language in every prerendered page; switching language is a full page load, so no client code swaps it.
+- **Service worker:** `public/sw.js`, hand-written. Pages, `credits.json` and every other same-origin file are fetched network-first, so a reader always gets the latest deploy and snapshot; the cached copy is used only offline, and an offline navigation without a cached copy falls back to the start page of its language. Files under `/assets/` with a content hash in the name are served cache-first. Cross-origin requests (KRS, the VAT white list, GLEIF, the optional Worker) are never touched. The install step caches `/`, `/en/`, `pwa.js` and the support button. `.tools/scripts/stamp-sw.mjs` runs at the end of `npm run build`, stamps the commit SHA (a timestamp locally) into the cache name and strips the header comments of `sw.js` and `pwa.js`; an activated worker deletes older Verifirm caches.
+- **Helper:** `public/pwa.js` registers the worker, shows an update notice (`.pwa-toast`, styled in `base.css`, kept clear of the floating buttons in the bottom-left corner) when a new deploy is waiting, and sets `<html data-pwa>` to `prompt` or `ios`, which shows the footer install button. The CSP's `'self'` (`default-src` and `script-src`) already covers the worker, the manifest and the support button's stylesheet.
+
+## Support placements
+
+- Links live in `src/lib/support.ts` (GitHub Sponsors, Buy Coffee; Patronite stays hidden while empty).
+- Footer: `src/components/SupportLinks.tsx`, a block with both links as equal outlined buttons (`data-support="sponsors"` and `"coffee"`).
+- Header: `src/components/NavSupport.tsx`, a heart pill before the language and theme toolbar that opens `#nav-support-panel` on mouse hover, keyboard focus or a click; Escape, an outside click or focus leaving close it. From 960 to 1199 px it shows only the heart; below 960 px it hides and `MenuSupport` ends the menu drawer with both options.
+- Support page: GitHub Sponsors and Buy Coffee cards.
+- Floating button: `public/support/` is a byte-identical copy of the shared master (dawidolko profile repo, `shared/support`), excluded from Prettier and ESLint like `public/a11y/`, loaded next to the accessibility panel in the bottom-left corner. The footer keeps 8rem of bottom padding up to 1360 px so neither floating button covers its links. The e2e rel check skips its links, which use `rel="noopener"` as the master does.

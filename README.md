@@ -67,7 +67,7 @@ axe-core runs with WCAG 2.2 AA rules on every page, language and theme, plus ove
 
 ## Support
 
-[GitHub Sponsors](https://github.com/sponsors/dawidolko). A Patronite link is added when the address is known.
+[GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card). A Patronite link is added when the address is known.
 
 ## License
 

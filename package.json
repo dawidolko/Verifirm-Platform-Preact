@@ -16,7 +16,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/postbuild.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/postbuild.mjs && node .tools/scripts/stamp-sw.mjs dist",
     "preview": "vite preview",
     "check:secrets": "node scripts/check-secrets.mjs",
     "typecheck": "tsc --noEmit",

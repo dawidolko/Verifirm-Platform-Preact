@@ -1,12 +1,14 @@
 /*
- * Site header: brand, desktop navigation, language link, theme toggle and an accessible mobile
- * drawer that traps focus, closes with Escape and closes when a link is chosen.
+ * Site header: brand, desktop navigation, the support pill, language link, theme toggle and an
+ * accessible mobile drawer that traps focus, closes with Escape and closes when a link is
+ * chosen, and ends with the support section.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useFocusTrap } from '../lib/hooks';
 import { t, type MessageKey } from '../lib/i18n';
 import { pagePath, type Locale, type PageId } from '../lib/routes';
 import { Icon } from './Icon';
+import { MenuSupport, NavSupport } from './NavSupport';
 
 const NAV: readonly { id: PageId; key: MessageKey }[] = [
   { id: 'how-it-works', key: 'nav.how' },
@@ -80,6 +82,7 @@ export function Header({ locale, page }: { locale: Locale; page: PageId }) {
         </nav>
 
         <div class="header-tools">
+          <NavSupport locale={locale} />
           <div class="toolbar" role="group" aria-label={t(locale, 'nav.settings')}>
             <a
               class="tool-btn lang-link"
@@ -134,6 +137,7 @@ export function Header({ locale, page }: { locale: Locale; page: PageId }) {
           </li>
           {links(() => setOpen(false))}
         </ul>
+        <MenuSupport locale={locale} />
       </nav>
     </header>
   );

@@ -1,6 +1,8 @@
 /*
- * Site footer: back-to-top button, support and source links, accessibility, GitHub, author and
- * the language switch. Patronite is rendered only when PATRONITE_URL is configured.
+ * Site footer: page, project and source links, accessibility, GitHub, author and the language
+ * switch, the support block (GitHub Sponsors and Buy Coffee), and the back-to-top and install
+ * buttons. The install button stays hidden until public/pwa.js marks the page installable in
+ * <html data-pwa>. Patronite is rendered only when PATRONITE_URL is configured.
  */
 import { t } from '../lib/i18n';
 import { pagePath, type Locale, type PageId } from '../lib/routes';
@@ -8,12 +10,13 @@ import {
   AUTHOR_URL,
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
-  GITHUB_SPONSORS_URL,
   PATRONITE_URL,
   RELATED_RATEPULSE_URL,
   RELATED_ROLLCALL_URL,
 } from '../lib/support';
 import { Icon } from './Icon';
+import { SupportIcon } from './SupportIcon';
+import { SupportLinks } from './SupportLinks';
 
 function scrollToTop(event: Event) {
   event.preventDefault();
@@ -64,11 +67,6 @@ export function Footer({ locale, page }: { locale: Locale; page: PageId }) {
             <li>
               <a href={pagePath(locale, 'support')}>{t(locale, 'nav.support')}</a>
             </li>
-            <li>
-              <a href={GITHUB_SPONSORS_URL} rel="noopener noreferrer" target="_blank">
-                {t(locale, 'footer.sponsors')}
-              </a>
-            </li>
             {PATRONITE_URL ? (
               <li>
                 <a href={PATRONITE_URL} rel="noopener noreferrer" target="_blank">
@@ -115,12 +113,19 @@ export function Footer({ locale, page }: { locale: Locale; page: PageId }) {
           </ul>
         </nav>
       </div>
+      <SupportLinks locale={locale} />
       <div class="container footer-bottom">
         <p>{t(locale, 'footer.disclaimer')}</p>
-        <a class="back-top" href="#top" onClick={scrollToTop}>
-          <Icon name="up" size={18} />
-          <span>{t(locale, 'footer.backToTop')}</span>
-        </a>
+        <div class="footer-actions">
+          <a class="back-top" href="#top" onClick={scrollToTop}>
+            <Icon name="up" size={18} />
+            <span>{t(locale, 'footer.backToTop')}</span>
+          </a>
+          <button type="button" class="footer-btn footer-install" data-pwa-install>
+            <SupportIcon name="download" size={18} />
+            <span>{t(locale, 'footer.install')}</span>
+          </button>
+        </div>
       </div>
     </footer>
   );

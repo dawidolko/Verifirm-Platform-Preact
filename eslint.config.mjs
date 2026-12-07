@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/a11y/**', 'data/**'],
+    ignores: ['dist/**', 'node_modules/**', 'public/a11y/**', 'public/support/**', 'data/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

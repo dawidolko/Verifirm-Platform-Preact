@@ -2,7 +2,9 @@
  * End-to-end Playwright suite against the built dist/ output: axe-core WCAG 2.2 AA on every page,
  * language and theme, overflow and off-screen checks from 320 to 1440 px, a crawl of internal
  * links, Polish slug redirects, reciprocal hreflang, breadcrumbs that match their JSON-LD, CSP cleanliness, mobile drawer keyboard use,
- * pagination state in the URL and a direct-mode lookup against mocked registers.
+ * pagination state in the URL and a direct-mode lookup against mocked registers. The rel check
+ * skips the shared floating support button (public/support/), a byte-identical copy of the
+ * master kept in the dawidolko profile repository.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -192,7 +194,7 @@ async function testCrawl(browser, baseUrl) {
       queue.push(href.split('#')[0]);
     }
     const externals = await page.$$eval('a[target="_blank"]', (nodes) =>
-      nodes.map((n) => n.getAttribute('rel') || ''),
+      nodes.filter((n) => !n.closest('.supb')).map((n) => n.getAttribute('rel') || ''),
     );
     for (const rel of externals)
       assert.ok(
