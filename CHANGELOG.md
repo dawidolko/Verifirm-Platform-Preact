@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2026-12-04)
+## 0.4.0 (2026-12-07)
 
 - Support: the footer has a support block with GitHub Sponsors and Buy Coffee as two equal buttons, the header has a heart "Support" pill (heart only from 960 to 1199 px) that opens a small panel with both options, the menu drawer ends with the same two options, the support page adds a Buy Coffee card, the shared floating support button sits above the accessibility button, and `.github/FUNDING.yml` lists both links. The GitHub Sponsors line left the footer's Project column, since the support block carries it.
 - Installable app: per-language web app manifests (`manifest.webmanifest` in Polish replaces `site.webmanifest`, `manifest-en.webmanifest` for `/en/`, each page links its own) with 192, 512 and maskable icons, a hand-written service worker (pages and data network-first, hashed `/assets/` files cache-first, register APIs never touched, a cache name stamped with the build version), an update notice and a footer "Install app" button shown only when the browser offers installation.
@@ -14,7 +14,7 @@
 - Fixed: the support cards were laid out in one row (a flex rule meant for wrappers hit the card), finding rows wrapped their badges unevenly, the footer rule ran past the content edge, the "what next" cards pushed short texts down, and the example cards had a stray coloured top bar next to the stamp.
 - Metric-matched local fallbacks for both web fonts, so the swap does not move the layout.
 
-## Earlier (2026-12-03)
+### Earlier (2026-12-03)
 
 - Type with an idea: Source Serif 4 for titles, as on a register extract, and Public Sans, a typeface made for government services, for everything else; both self-hosted.
 - The language and theme switches form one toolbar of equal 44 px cells; square-cut corners (3 px controls, 6 px cards) replace the rounded pills; labels are in sentence case and only stamps keep capitals.
