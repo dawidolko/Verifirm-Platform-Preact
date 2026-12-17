@@ -1,9 +1,9 @@
 {
   "source": "GLEIF API",
   "sourceUrl": "https://www.gleif.org/en/lei-data/gleif-api",
-  "fetchedAt": "2026-12-16T16:07:27.784Z",
-  "goldenCopyPublishedAt": "2026-12-16T08:00:00Z",
-  "polishLeiTotal": 44133,
-  "polishLeiIssued": 25648,
+  "fetchedAt": "2026-12-17T11:46:49.789Z",
+  "goldenCopyPublishedAt": "2026-12-17T00:00:00Z",
+  "polishLeiTotal": 44138,
+  "polishLeiIssued": 25650,
   "license": "CC0 1.0"
 }
