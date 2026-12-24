@@ -31,11 +31,11 @@
 - Private by design: no cookies, no analytics, no stored queries, no profiles of people.
 - Section sidebar with scroll-spy, mobile drawer with focus trap, light and dark themes, reduced-motion support.
 
-## Stack
+## Technology Stack
 
 Preact, Vite, prerendered static HTML (preact-render-to-string), plain CSS, Hono on Cloudflare Workers (`worker/`), Vitest, Playwright and axe-core.
 
-## Getting started
+## Getting Started
 
 ```bash
 npm install
@@ -46,7 +46,7 @@ npm run fetch:data    # refresh data/gleif-poland.json
 
 No API keys are needed. Optional: deploy the keyless Worker (`cd worker && npx wrangler deploy`) and build with `VITE_WORKER_URL=https://<worker-url>` so VIES is checked automatically.
 
-## Data sources
+## Data Sources
 
 | Source                               | Gives                             | Access                                       |
 | ------------------------------------ | --------------------------------- | -------------------------------------------- |
@@ -61,7 +61,7 @@ The hero photograph is CC0 (Wikimedia Commons, Cybularny), see `data/credits.jso
 
 axe-core runs with WCAG 2.2 AA rules on every page, language and theme, plus overflow checks from 320 to 1440 px. The accessibility panel is a reading aid, not proof of compliance.
 
-## Project structure
+## Project Structure
 
 `src/` app, `worker/` edge API, `scripts/` build and data jobs, `data/` snapshots and credits, `tests/`, `.docs/` plans and TODO.
 
@@ -71,8 +71,10 @@ axe-core runs with WCAG 2.2 AA rules on every page, language and theme, plus ove
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Data belongs to the official registers.
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl). Data belongs to the official registers.
 
 ## Author
 
-**Dawid Olko**: [dawidolko.pl](https://dawidolko.pl)
+**Dawid Olko**, Fullstack / AI Developer
+
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
