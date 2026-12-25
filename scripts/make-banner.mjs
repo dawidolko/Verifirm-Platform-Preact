@@ -1,6 +1,9 @@
 /*
- * Renders public/og-default.png (1200x630) and docs/readme/banner.webp from a small HTML card
- * that uses the licensed hero photograph. Run with: node scripts/make-og.mjs
+ * Renders docs/readme/banner.png from a small HTML card that uses the licensed hero photograph.
+ * Run with: node scripts/make-banner.mjs
+ *
+ * The picture of shared links (public/og-default.png) is not drawn here: standard/share in
+ * github.com/dawidolko/dawidolko photographs the site and adds the band.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -21,7 +24,6 @@ mkdirSync(resolve('docs/readme'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
-await page.screenshot({ path: resolve('public/og-default.png') });
 await page.screenshot({ path: resolve('docs/readme/banner.png') });
 await browser.close();
-console.log('Wrote public/og-default.png and docs/readme/banner.png');
+console.log('Wrote docs/readme/banner.png');
