@@ -3,6 +3,8 @@
  * capitals or English codes; these helpers turn legal forms, VAT statuses, entity statuses
  * (KRS, GLEIF) and share capital into readable text in the page language. Unknown values
  * fall back to the register's own wording in sentence case, never to an empty cell.
+ * sentenceCase: "SPÓŁKA JAWNA" -> "Spółka jawna"; keeps mixed-case input as it is.
+ * formatShareCapital: "3937072437,00 PLN" -> "3 937 072 437,00 zł" (pl) or "PLN 3,937,072,437.00" (en).
  */
 import { t, type Locale, type MessageKey } from './i18n';
 
@@ -37,7 +39,6 @@ const ENTITY_STATUSES: Record<string, MessageKey> = {
   INACTIVE: 'entity.inactive',
 };
 
-/** "SPÓŁKA JAWNA" -> "Spółka jawna"; keeps mixed-case input as it is. */
 export function sentenceCase(value: string): string {
   if (value !== value.toLocaleUpperCase('pl-PL')) return value;
   const lower = value.toLocaleLowerCase('pl-PL');
@@ -62,7 +63,6 @@ export function entityStatusName(value: string | null, locale: Locale): string |
   return key ? t(locale, key) : sentenceCase(value.trim());
 }
 
-/** "3937072437,00 PLN" -> "3 937 072 437,00 zł" (pl) or "PLN 3,937,072,437.00" (en). */
 export function formatShareCapital(value: string | null, locale: Locale): string | null {
   if (!value) return null;
   const match = /^([\d\s.,]+)\s*([A-Z]{3})?$/.exec(value.trim());

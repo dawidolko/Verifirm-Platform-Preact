@@ -4,6 +4,8 @@
  * reading text, labels and identifiers. Only the Latin and Latin Extended
  * subsets are declared, which cover Polish; the browser fetches a file only
  * when a page uses a character in its range.
+ * @font-face: Metric-matched local fallbacks, measured against the web fonts, so the swap does not shift the
+ * layout.
  */
 
 @font-face {
@@ -56,7 +58,6 @@
     U+A720-A7FF;
 }
 
-/* Metric-matched local fallbacks, measured against the web fonts, so the swap does not shift the layout. */
 @font-face {
   font-family: 'Public Sans Fallback';
   src: local('Arial'), local('ArialMT'), local('Liberation Sans');

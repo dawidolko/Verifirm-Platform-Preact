@@ -6,6 +6,13 @@
  * services, sets everything else, with tabular figures for every identifier. Stamps stay
  * in capitals because stamps are; nothing else is. Light and dark themes through custom
  * properties; transform and opacity animations switch off under prefers-reduced-motion.
+ * .nav-support: Support placements and the installable app: the header pill with its panel, the support
+ * section at the end of the drawer, the footer support block and install button, and the update notice of
+ * public/pwa.js. They reuse the tool buttons, the card surface and the outlined footer button. The floating
+ * support and accessibility buttons sit in the bottom-left corner, so the footer keeps room for them up to
+ * 1360 px and the notice leaves that corner free.
+ * @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
+ * action over the full width.
  */
 
 :root {
@@ -221,8 +228,6 @@ main:focus {
 .icon {
   flex: none;
 }
-
-/* Header */
 
 .site-header {
   position: sticky;
@@ -448,8 +453,6 @@ main:focus {
   }
 }
 
-/* Buttons and badges */
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -594,8 +597,6 @@ main:focus {
 .link-arrow:hover .icon {
   transform: translateX(3px);
 }
-
-/* Hero */
 
 .hero {
   background:
@@ -772,8 +773,6 @@ main:focus {
   }
 }
 
-/* Tiles */
-
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -838,8 +837,6 @@ main:focus {
     padding: var(--space-5);
   }
 }
-
-/* Widget */
 
 .widget {
   margin-top: 1.5rem;
@@ -1025,8 +1022,6 @@ main:focus {
   color: inherit;
 }
 
-/* Verdict stamp */
-
 .stamp {
   display: inline-flex;
   align-items: center;
@@ -1093,8 +1088,6 @@ main:focus {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-/* Cards and sections */
 
 .card {
   padding: clamp(1rem, 2.5vw, 1.5rem);
@@ -1470,8 +1463,6 @@ main:focus {
   gap: 0.2rem;
 }
 
-/* Tables */
-
 .table-scroll {
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -1551,8 +1542,6 @@ tbody th {
     color: var(--muted);
   }
 }
-
-/* Sidebar layout */
 
 .sidebar-layout {
   display: grid;
@@ -1695,8 +1684,6 @@ tbody th {
   }
 }
 
-/* Page header */
-
 .page-header {
   padding: 2.5rem 0 1.5rem;
   border-bottom: 1px solid var(--line);
@@ -1719,8 +1706,6 @@ tbody th {
 .not-found {
   min-height: 50vh;
 }
-
-/* Inner page hero */
 
 .page-hero {
   padding: var(--space-6) 0 var(--space-7);
@@ -1853,8 +1838,6 @@ tbody th {
   }
 }
 
-/* Card rail */
-
 .carousel {
   min-width: 0;
 }
@@ -1958,8 +1941,6 @@ tbody th {
   }
 }
 
-/* Example check cards */
-
 .case-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
 }
@@ -2028,8 +2009,6 @@ tbody th {
 .case-register {
   font-weight: 600;
 }
-
-/* Result */
 
 .result-section {
   padding: 2rem 0 1rem;
@@ -2184,8 +2163,6 @@ tbody th {
   color: var(--muted);
 }
 
-/* FAQ */
-
 .faq {
   display: grid;
   gap: 0.6rem;
@@ -2222,8 +2199,6 @@ tbody th {
   padding: 0 1rem 1rem;
   color: var(--muted);
 }
-
-/* Cases and pagination */
 
 .case-head {
   display: flex;
@@ -2311,8 +2286,6 @@ tbody th {
   padding: 0 0.2rem;
   color: var(--muted);
 }
-
-/* Call to action and next steps */
 
 .cta {
   background: #0d3a34;
@@ -2413,8 +2386,6 @@ tbody th {
   border-color: var(--accent);
   transform: translateY(-2px);
 }
-
-/* Footer */
 
 .site-footer {
   background: var(--footer-bg);
@@ -2534,8 +2505,6 @@ tbody th {
   outline-color: var(--focus);
 }
 
-/* Motion */
-
 .js .reveal:not(.is-visible) {
   opacity: 0;
   transform: translateY(14px);
@@ -2631,15 +2600,6 @@ tbody th {
     transform: none;
   }
 }
-
-/*
- * Support placements and the installable app: the header pill with its panel, the support
- * section at the end of the drawer, the footer support block and install button, and the
- * update notice of public/pwa.js. They reuse the tool buttons, the card surface and the
- * outlined footer button. The floating support and accessibility buttons sit in the
- * bottom-left corner, so the footer keeps room for them up to 1360 px and the notice leaves
- * that corner free.
- */
 
 .nav-support {
   position: relative;
@@ -2910,7 +2870,6 @@ html[data-pwa] .site-footer .footer-install {
   border-color: var(--accent-strong);
 }
 
-/* On a phone the notice is two rows: the words with the close button, then the action over the full width. */
 @media (max-width: 34rem) {
   .pwa-toast {
     display: grid;
