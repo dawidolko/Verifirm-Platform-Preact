@@ -11,7 +11,7 @@ import { pagePath, type PageId } from '../lib/routes';
 import { REGISTERS, type Reach } from '../lib/registers-info';
 import { formatDate, formatNumber } from '../lib/safe';
 import { gleifSnapshot, isStale } from '../lib/snapshot';
-import { GITHUB_SPONSORS_URL, PATRONITE_URL } from '../lib/support';
+import { GITHUB_SPONSORS_URL } from '../lib/support';
 import { Icon } from './Icon';
 import { SectionNav, type SectionItem } from './SectionNav';
 
@@ -168,16 +168,6 @@ export function SupportCta({ locale }: { locale: Locale }) {
             <Icon name="heart" size={18} />
             {t(locale, 'support.githubSponsors')}
           </a>
-          {PATRONITE_URL ? (
-            <a
-              class="btn btn-ghost-light"
-              href={PATRONITE_URL}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {t(locale, 'support.patronite')}
-            </a>
-          ) : null}
         </div>
       </div>
     </section>

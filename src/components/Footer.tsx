@@ -2,7 +2,7 @@
  * Site footer: page, project and source links, accessibility, GitHub, author and the language
  * switch, the support block (GitHub Sponsors and Buy Coffee), and the back-to-top and install
  * buttons. The install button stays hidden until public/pwa.js marks the page installable in
- * <html data-pwa>. Patronite is rendered only when PATRONITE_URL is configured.
+ * <html data-pwa>.
  */
 import { t } from '../lib/i18n';
 import { pagePath, type Locale, type PageId } from '../lib/routes';
@@ -10,7 +10,6 @@ import {
   AUTHOR_URL,
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
-  PATRONITE_URL,
   RELATED_RATEPULSE_URL,
   RELATED_ROLLCALL_URL,
 } from '../lib/support';
@@ -67,13 +66,6 @@ export function Footer({ locale, page }: { locale: Locale; page: PageId }) {
             <li>
               <a href={pagePath(locale, 'support')}>{t(locale, 'nav.support')}</a>
             </li>
-            {PATRONITE_URL ? (
-              <li>
-                <a href={PATRONITE_URL} rel="noopener noreferrer" target="_blank">
-                  {t(locale, 'support.patronite')}
-                </a>
-              </li>
-            ) : null}
             <li>
               <a href={GITHUB_REPO_URL} rel="noopener noreferrer" target="_blank">
                 {t(locale, 'footer.sourceCode')}

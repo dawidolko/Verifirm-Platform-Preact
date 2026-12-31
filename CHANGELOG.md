@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Support has two choices, GitHub Sponsors and Buy Coffee. The empty place kept for a Patronite link is gone, together with its texts.
+
 ## 0.5.0 (2026-12-31)
 
 A form that explains itself, a result you can pass on, and shorter pages.

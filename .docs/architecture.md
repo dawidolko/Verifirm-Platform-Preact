@@ -33,7 +33,7 @@ The registers do not allow calls from a browser, so a Cloudflare Worker queries 
 
 ## Support placements
 
-- Links live in `src/lib/support.ts` (GitHub Sponsors, Buy Coffee; Patronite stays hidden while empty).
+- Links live in `src/lib/support.ts` (GitHub Sponsors, Buy Coffee).
 - Footer: `src/components/SupportLinks.tsx`, a block with both links as equal outlined buttons (`data-support="sponsors"` and `"coffee"`).
 - Header: `src/components/NavSupport.tsx`, a heart pill before the language and theme toolbar that opens `#nav-support-panel` on mouse hover, keyboard focus or a click; Escape, an outside click or focus leaving close it. From 960 to 1199 px it shows only the heart; below 960 px it hides and `MenuSupport` ends the menu drawer with both options.
 - Support page: GitHub Sponsors and Buy Coffee cards.

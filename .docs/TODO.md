@@ -8,17 +8,17 @@ Version 0.5.0, live at https://verifirm.dawidolko.pl. Prerendered pages in Polis
 
 Ideas: a history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
 
-Progress: 75% (12 of 16 tasks of this list are done, each counts as one).
+Progress: 81% (13 of 16 tasks of this list are done, each counts as one).
 
 ## Who can take what
 
-| Who                              | Open tasks | Start with                               |
-| -------------------------------- | ---------- | ---------------------------------------- |
-| An agent alone                   | 2          | Terms of the sources.<br>npm audit.      |
-| An agent, then a person reads it | 0          | nothing                                  |
-| Any person                       | 0          | nothing                                  |
-| The owner                        | 2          | Patronite.<br>Worker for VIES, optional. |
-| The lawyer                       | 0          | nothing                                  |
+| Who                              | Open tasks | Start with                          |
+| -------------------------------- | ---------- | ----------------------------------- |
+| An agent alone                   | 2          | Terms of the sources.<br>npm audit. |
+| An agent, then a person reads it | 0          | nothing                             |
+| Any person                       | 0          | nothing                             |
+| The owner                        | 1          | Worker for VIES, optional.          |
+| The lawyer                       | 0          | nothing                             |
 
 ## Rules
 
@@ -52,7 +52,7 @@ Progress: 75% (12 of 16 tasks of this list are done, each counts as one).
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
-- [ ] **Patronite.** The owner gives the profile address, or decides that GitHub Sponsors and Buy Coffee are enough. Then set `PATRONITE_URL` in `src/lib/support.ts` and add the `custom:` entry to `.github/FUNDING.yml`, or remove the constant. Who: person (the owner).
+- [x] **Patronite** (2026-12-31): the owner decided that GitHub Sponsors and Buy Coffee are enough; the empty address is gone from `src/lib/support.ts`, with its texts and links.
 
 ### 4. Publication
 

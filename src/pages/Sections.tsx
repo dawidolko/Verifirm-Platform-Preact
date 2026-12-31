@@ -30,7 +30,6 @@ import {
   GITHUB_ISSUES_URL,
   GITHUB_REPO_URL,
   GITHUB_SPONSORS_URL,
-  PATRONITE_URL,
 } from '../lib/support';
 
 const CREDIT_TEXT: Record<string, { title: MessageKey; license: MessageKey; usage: MessageKey }> = {
@@ -590,23 +589,6 @@ export function Support({ locale }: { locale: Locale }) {
                 {t(locale, 'supportPage.ways.coffeeOpen')}
               </a>
             </div>
-            {PATRONITE_URL ? (
-              <div class="card">
-                <div class="card-icon">
-                  <Icon name="heart" size={24} />
-                </div>
-                <h3>{t(locale, 'support.patronite')}</h3>
-                <p>{t(locale, 'supportPage.ways.patronite')}</p>
-                <a
-                  class="btn btn-primary"
-                  href={PATRONITE_URL}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {t(locale, 'supportPage.ways.open')}
-                </a>
-              </div>
-            ) : null}
             <div class="card">
               <div class="card-icon">
                 <Icon name="code" size={24} />
