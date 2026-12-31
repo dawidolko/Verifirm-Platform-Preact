@@ -2,17 +2,23 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
-## State (2026-12-31, v0.5.0)
+## State (2026-12-31)
 
-The form explains wrong and unfinished numbers, results can be copied, home and the examples are shorter, the floating buttons keep off the text on phones. Details in the changelog.
+Version 0.5.0, live at https://verifirm.dawidolko.pl. Prerendered pages in Polish and English; the browser asks the VAT white list, KRS and GLEIF directly, VIES is a link. The GLEIF snapshot is refreshed every day. The optional Hono Worker in `worker/` is written and tested, not deployed.
 
-## State (2026-12-02, v0.3.1)
+Ideas: a history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
 
-Reviewed and rebuilt; 0.3.1 adds Polish data dictionaries, photo headers on every page and card rails. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.
+Progress: 75% (12 of 16 tasks of this list are done, each counts as one).
 
-Owner actions left: create the `v0.3.1` tag; optionally deploy the keyless Worker (`cd worker && npx wrangler deploy`) and set `VITE_WORKER_URL` for the build so VIES is checked automatically; give the Patronite URL (`PATRONITE_URL` in `src/lib/support.ts` and `FUNDING.yml`), add a Cloudflare rate-limiting rule for the Worker.
+## Who can take what
 
-Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, once its terms allow), a print view of a result.
+| Who                              | Open tasks | Start with                               |
+| -------------------------------- | ---------- | ---------------------------------------- |
+| An agent alone                   | 2          | Terms of the sources.<br>npm audit.      |
+| An agent, then a person reads it | 0          | nothing                                  |
+| Any person                       | 0          | nothing                                  |
+| The owner                        | 2          | Patronite.<br>Worker for VIES, optional. |
+| The lawyer                       | 0          | nothing                                  |
 
 ## Rules
 
@@ -46,7 +52,7 @@ Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, on
 ### 3. Support
 
 - [x] **GitHub Sponsors** link in the footer and in a Support section, PL and EN.
-- [ ] **Patronite.** (owner) Read from one `PATRONITE_URL` constant, hidden while empty. The owner gives the address; then add the `custom:` entry to `.github/FUNDING.yml`.
+- [ ] **Patronite.** The owner gives the profile address, or decides that GitHub Sponsors and Buy Coffee are enough. Then set `PATRONITE_URL` in `src/lib/support.ts` and add the `custom:` entry to `.github/FUNDING.yml`, or remove the constant. Who: person (the owner).
 
 ### 4. Publication
 
@@ -54,3 +60,9 @@ Ideas: a /history page from stored snapshots, more registers (KRZ insolvency, on
 - [x] **Go live.** Pages with the workflow source, custom domain `verifirm.dawidolko.pl`, HTTPS enforced, the live site checked.
 - [x] **README** in the ZbudujKompa shape with a banner and real screenshots; `.docs/` and `CHANGELOG.md` up to date.
 - [x] **Release.** Version bump, tag and GitHub release with user-facing notes.
+- [ ] **Worker for VIES, optional.** Decide if VIES should be checked on the page. If so: `cd worker && npx wrangler deploy`, a rate-limiting rule in Cloudflare, then `VITE_WORKER_URL` for the build. Who: person (the owner).
+
+### Found on 2026-12-31
+
+- [ ] **Terms of the sources.** `.docs/data-sources.md` asks for a new check of endpoints, limits, terms and attribution before v1.0.0; the last one is from 2026-11-30. Who: agent.
+- [ ] **npm audit.** On 2026-12-31 it reports high or critical advisories in css-select, domutils and js-yaml. The CSS packages come in with the build of static pages, the rest with the test and lint tools; no page ships them. Who: agent.
