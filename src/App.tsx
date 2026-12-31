@@ -1,11 +1,9 @@
 /*
- * Verifirm application shell: skip link, header, the page chosen by the prerendered route,
- * footer and the reveal-on-scroll behaviour. The same tree is rendered at build time and
- * hydrated in the browser.
+ * Verifirm application shell: skip link, header, the page chosen by the prerendered route and
+ * the footer. The same tree is rendered at build time and hydrated in the browser.
  */
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { useReveal } from './lib/hooks';
 import { t, type Locale } from './lib/i18n';
 import type { PageId } from './lib/routes';
 import { Home } from './pages/Home';
@@ -31,7 +29,6 @@ function PageBody({ locale, page }: { locale: Locale; page: PageId }) {
 }
 
 export function App({ locale, page }: { locale: Locale; page: PageId }) {
-  useReveal();
   return (
     <div id="top" class="shell">
       <a class="skip-link" href="#main">

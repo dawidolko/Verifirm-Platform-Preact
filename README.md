@@ -24,23 +24,23 @@
 
 ## Features
 
-- One field for NIP, KRS, REGON, EU VAT or LEI with live checksum validation in the browser, plus an optional bank account checked against the VAT white list.
-- Verdict stamp, company card, per-register findings with official links, change timeline.
+- One field for NIP, KRS, REGON, EU VAT or LEI with checksum validation in the browser, plus an optional bank account checked against the VAT white list. The field counts the characters while you type, calls a number wrong only when it is complete, and the check button always says what is missing.
+- Verdict stamp, company card, per-register findings with official links, change timeline. The whole result can be copied as text, and so can the number to paste into VIES.
 - Works without a server or any key: the browser asks the VAT white list, KRS and GLEIF directly; VIES refuses requests from web pages, so the result links to it (the optional keyless Worker in `worker/` can query it instead).
-- Pages: home (with rails of register cards and example checks), how it works, registers, twelve example checks (paginated), sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.
+- Pages: home (with a list of the registers and one example check per verdict), how it works, registers, twelve example checks with a filter by verdict that the address remembers, sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.
 - Private by design: no cookies, no analytics, no stored queries, no profiles of people.
-- Section sidebar with scroll-spy, mobile drawer with focus trap, light and dark themes, reduced-motion support.
+- Section sidebar with scroll-spy, mobile drawer with focus trap, light and dark themes, reduced-motion support. On phones the floating buttons stand in the right corner and slide away while you read (`public/float-tuck.js`).
 
 ## Technology Stack
 
-Preact, Vite, prerendered static HTML (preact-render-to-string), plain CSS, Hono on Cloudflare Workers (`worker/`), Vitest, Playwright and axe-core.
+Preact, Vite, prerendered static HTML (preact-render-to-string), plain CSS, Hono on Cloudflare Workers (`worker/`), Vitest, Playwright and axe-core. The controls are native elements (text inputs, radio buttons, `details`), so no component library is loaded.
 
 ## Getting Started
 
 ```bash
 npm install
 npm run verify        # secrets, types, lint, format, unit tests, build
-npm run test:e2e      # axe, overflow, crawl, menu, pagination, lookup (needs dist/)
+npm run test:e2e      # axe, overflow, crawl, menu, form, lookup, filter (needs dist/)
 npm run fetch:data    # refresh data/gleif-poland.json
 ```
 

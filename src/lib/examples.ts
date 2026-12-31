@@ -1,6 +1,6 @@
 /*
  * Illustrative example verdicts shown on the Examples page. They are scenarios, never real
- * companies: every card is labelled "Example" and carries no real identifier.
+ * companies: every case is labelled "Example" and carries no real identifier.
  */
 import type { RegisterKey, RegisterStatus, VerdictLevel } from '../../worker/src/types';
 
@@ -9,6 +9,8 @@ export interface ExampleCase {
   level: VerdictLevel;
   findings: Partial<Record<RegisterKey, RegisterStatus>>;
 }
+
+export const LEVELS: readonly VerdictLevel[] = ['clear', 'check', 'stop', 'incomplete'];
 
 export const EXAMPLE_CASES: readonly ExampleCase[] = [
   { id: 'activeCompany', level: 'clear', findings: { krs: 'ok', vat_whitelist: 'ok', vies: 'ok' } },

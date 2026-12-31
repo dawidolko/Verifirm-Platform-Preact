@@ -1,6 +1,8 @@
 /*
  * Pure identifier detection and official checksum validation for Polish NIP, KRS, REGON,
  * EU VAT numbers, global LEI codes (ISO 17442) and Polish NRB/IBAN bank account numbers.
+ * Ten digits that start with 00 are a KRS number: a NIP starts with a tax office code of 101 or
+ * more, and KRS numbers have passed 0001000000.
  */
 
 export type IdentifierKind = 'nip' | 'krs' | 'regon' | 'eu_vat' | 'lei' | 'unknown';
@@ -176,13 +178,10 @@ export function parseIdentifier(raw: string): ParsedIdentifier {
   }
 
   if (/^\d{10}$/.test(compact)) {
-    if (isValidNip(compact)) {
-      return { kind: 'nip', normalized: compact, valid: true };
-    }
-    if (compact.startsWith('0000')) {
+    if (compact.startsWith('00')) {
       return { kind: 'krs', normalized: compact, valid: Number(compact) > 0 };
     }
-    return { kind: 'nip', normalized: compact, valid: false };
+    return { kind: 'nip', normalized: compact, valid: isValidNip(compact) };
   }
 
   return { kind: 'unknown', normalized: compact, valid: false };

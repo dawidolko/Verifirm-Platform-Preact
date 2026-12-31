@@ -83,9 +83,10 @@ export function Hero({ locale, widget }: { locale: Locale; widget: ComponentChil
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow eyebrow-light">{t(locale, 'hero.eyebrow')}</p>
           <h1 id="hero-title">{t(locale, 'hero.title')}</h1>
-          <p class="lead lead-light">{t(locale, 'hero.lead')}</p>
+          <p class="lead lead-light">
+            {t(locale, 'hero.eyebrow')}. {t(locale, 'hero.lead')}
+          </p>
           {widget}
         </div>
 

@@ -1,36 +1,19 @@
 /*
- * Reusable page building blocks: reveal wrapper, section heading, the sidebar
- * layout, register cards, source status panel, FAQ, support call to action and the
- * "next steps" strip shown before every footer.
+ * Reusable page building blocks: section heading, the sidebar layout, the list of registers,
+ * the GLEIF snapshot card, FAQ, support call to action and the "next steps" strip shown before
+ * every footer.
  */
 import type { ComponentChildren } from 'preact';
 import { FAQ_ITEMS } from '../lib/faq';
 import { useCountUp } from '../lib/hooks';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath, type PageId } from '../lib/routes';
-import { REGISTERS, type Reach, type RegisterInfo } from '../lib/registers-info';
+import { REGISTERS, type Reach } from '../lib/registers-info';
 import { formatDate, formatNumber } from '../lib/safe';
 import { gleifSnapshot, isStale } from '../lib/snapshot';
-import { isWorkerConnected } from '../lib/lookup';
 import { GITHUB_SPONSORS_URL, PATRONITE_URL } from '../lib/support';
 import { Icon } from './Icon';
 import { SectionNav, type SectionItem } from './SectionNav';
-
-export function Reveal({
-  children,
-  delay = 0,
-  class: className = '',
-}: {
-  children: ComponentChildren;
-  delay?: number;
-  class?: string;
-}) {
-  return (
-    <div class={`reveal ${className}`.trim()} data-reveal data-delay={delay || undefined}>
-      {children}
-    </div>
-  );
-}
 
 export function SectionHeading({ id, title, lead }: { id: string; title: string; lead?: string }) {
   return (
@@ -67,28 +50,24 @@ export function ReachBadge({ locale, reach }: { locale: Locale; reach: Reach }) 
   return <span class={`badge reach-${reach}`}>{t(locale, REACH_LABEL[reach])}</span>;
 }
 
-export function RegisterCard({
-  locale,
-  info,
-  detail = false,
-}: {
-  locale: Locale;
-  info: RegisterInfo;
-  detail?: boolean;
-}) {
+export function RegisterList({ locale }: { locale: Locale }) {
   return (
-    <article class="card register-card" id={detail ? undefined : `card-${info.anchor}`}>
-      <div class="card-icon">
-        <Icon name={info.icon} size={24} />
-      </div>
-      <h3>{t(locale, info.nameKey)}</h3>
-      <ReachBadge locale={locale} reach={info.reach} />
-      <p>{t(locale, info.shortKey)}</p>
-      <a class="link-arrow" href={`${pagePath(locale, 'registers')}#${info.anchor}`}>
-        {t(locale, 'common.details')}
-        <Icon name="arrow" size={16} />
-      </a>
-    </article>
+    <ul class="register-list">
+      {REGISTERS.map((info) => (
+        <li key={info.id}>
+          <Icon name={info.icon} size={24} />
+          <div class="register-text">
+            <h3>
+              <a href={`${pagePath(locale, 'registers')}#${info.anchor}`}>
+                {t(locale, info.nameKey)}
+              </a>
+            </h3>
+            <p>{t(locale, info.shortKey)}</p>
+          </div>
+          <ReachBadge locale={locale} reach={info.reach} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -97,7 +76,6 @@ export function SnapshotCard({ locale }: { locale: Locale }) {
   const stale = isStale(gleifSnapshot);
   return (
     <article class="card snapshot-card">
-      <p class="eyebrow">{t(locale, 'live.snapshotEyebrow')}</p>
       <p
         class="big-number"
         ref={(node: HTMLParagraphElement | null) => {
@@ -152,30 +130,6 @@ export function SnapshotCard({ locale }: { locale: Locale }) {
         </span>
       </p>
       {stale ? <p class="badge badge-warn">{t(locale, 'live.stale')}</p> : null}
-    </article>
-  );
-}
-
-export function SourceStatus({ locale }: { locale: Locale }) {
-  const connected = isWorkerConnected();
-  return (
-    <article class="card status-card">
-      <h3>{t(locale, 'live.statusTitle')}</h3>
-      <ul class="status-list">
-        {connected ? (
-          <li>
-            <span>{t(locale, 'live.workerRow')}</span>
-            <span class="badge badge-ok">{t(locale, 'api.connected')}</span>
-          </li>
-        ) : null}
-        {REGISTERS.map((info) => (
-          <li key={info.id}>
-            <span>{t(locale, info.nameKey)}</span>
-            <ReachBadge locale={locale} reach={info.reach} />
-          </li>
-        ))}
-      </ul>
-      <p class="muted">{t(locale, 'live.statusNote')}</p>
     </article>
   );
 }

@@ -1,9 +1,10 @@
 /*
  * End-to-end Playwright suite against the built dist/ output: axe-core WCAG 2.2 AA on every page,
  * language and theme, overflow and off-screen checks from 320 to 1440 px, a crawl of internal
- * links, Polish slug redirects, reciprocal hreflang, breadcrumbs that match their JSON-LD, CSP cleanliness, mobile drawer keyboard use,
- * pagination state in the URL and a direct-mode lookup against mocked registers. The rel check
- * skips the shared floating support button (public/support/), a byte-identical copy of the
+ * links, Polish slug redirects, reciprocal hreflang, breadcrumbs that match their JSON-LD, CSP cleanliness,
+ * mobile drawer keyboard use, the messages of the form fields, a direct-mode lookup against mocked
+ * registers with the actions of the result, the verdict filter with its state in the URL, the
+ * section list and the floating buttons on phones. The rel check skips the shared floating support button (public/support/), a byte-identical copy of the
  * master kept in the dawidolko profile repository.
  */
 import assert from 'node:assert/strict';
@@ -145,14 +146,16 @@ async function testOverflow(browser, baseUrl) {
           for (const node of document.querySelectorAll('body *')) {
             const style = getComputedStyle(node);
             if (style.display === 'none' || style.visibility === 'hidden') continue;
-            if (
-              node.closest(
-                '.table-scroll, .carousel-track, #a11y-panel, [class*="a11yp"], .sr-only',
-              )
-            )
-              continue;
+            if (node.closest('#a11y-panel, [class*="a11yp"], .sr-only')) continue;
             const rect = node.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) continue;
+            if (
+              rect.width > 1 &&
+              /hidden|auto|scroll|clip/.test(style.overflowX) &&
+              node.scrollWidth > node.clientWidth + 1
+            )
+              offenders.push(`${node.tagName}.${node.className} cuts its content`);
+            if (node.closest('.table-scroll') && !node.matches('.table-scroll')) continue;
             if (rect.right > vw + 1 || rect.left < -1)
               offenders.push(
                 `${node.tagName}.${node.className} ${Math.round(rect.left)}-${Math.round(rect.right)}`,
@@ -256,52 +259,150 @@ async function testBreadcrumbs(browser, baseUrl) {
   }
 }
 
-async function testDirectLookup(browser, baseUrl) {
-  const { context, page } = await open(browser, baseUrl, '/en/');
-  await page.route('https://wl-api.mf.gov.pl/**', (route) =>
-    route.fulfill({
+const CORS = { 'access-control-allow-origin': '*' };
+const WHITE_LIST_SUBJECT = {
+  name: 'EXAMPLE TEST SA',
+  nip: '5260250995',
+  krs: '0000010681',
+  regon: '012100784',
+  statusVat: 'Czynny',
+  residenceAddress: 'TEST STREET 1, WARSAW',
+  registrationLegalDate: '1996-01-01',
+  accountNumbers: ['58103015080000000503131332'],
+};
+
+async function mockRegisters(page, subject) {
+  const asked = [];
+  await page.route('https://wl-api.mf.gov.pl/**', (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({
-        result: {
-          subject: {
-            name: 'EXAMPLE TEST SA',
-            nip: '5260250995',
-            krs: '0000010681',
-            regon: '012100784',
-            statusVat: 'Czynny',
-            residenceAddress: 'TEST STREET 1, WARSAW',
-            registrationLegalDate: '1996-01-01',
-            accountNumbers: ['58103015080000000503131332'],
-          },
-        },
-      }),
-    }),
-  );
-  await page.route('https://api-krs.ms.gov.pl/**', (route) =>
-    route.fulfill({
-      status: 404,
-      contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: '{}',
-    }),
-  );
-  await page.route('https://api.gleif.org/**', (route) =>
-    route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }),
-  );
-  await page.fill('#company-id', '5260250996');
-  assert.equal(await page.locator('button[type="submit"]').isDisabled(), true);
-  assert.ok(await page.locator('text=Invalid checksum').count());
+      headers: CORS,
+      body: JSON.stringify({ result: { subject } }),
+    });
+  });
+  for (const pattern of ['https://api-krs.ms.gov.pl/**', 'https://api.gleif.org/**']) {
+    await page.route(pattern, (route) => {
+      asked.push(route.request().url());
+      return route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        headers: CORS,
+        body: '{}',
+      });
+    });
+  }
+  return asked;
+}
+
+async function testFormFields(browser, baseUrl) {
+  const { context, page } = await open(browser, baseUrl, '/en/');
+  const asked = await mockRegisters(page, WHITE_LIST_SUBJECT);
+  const id = page.locator('#company-id');
+  const account = page.locator('#bank-account');
+  const idNote = page.locator('#company-id-status');
+  const submit = page.locator('button[type="submit"]');
+  const focused = () => page.evaluate(() => document.activeElement?.id);
+
+  await submit.click();
+  assert.match(await idNote.textContent(), /Enter a company number/);
+  assert.equal(await focused(), 'company-id', 'an empty form moves the focus to the number');
+  await axe(page, 'empty form after submit');
+
+  await id.pressSequentially('52602');
+  assert.equal(await idNote.textContent(), '', 'no error while the number is typed');
+  assert.equal(await id.getAttribute('aria-invalid'), null);
+  assert.match(await page.locator('#company-id-hint').textContent(), /Digits so far: 5/);
+  await page.keyboard.press('Enter');
+  assert.match(await idNote.textContent(), /not a complete number/);
+  assert.equal(await id.getAttribute('aria-invalid'), 'true');
+
+  await id.fill('5260250996');
+  assert.match(await idNote.textContent(), /Invalid checksum/);
+  assert.equal(await submit.isEnabled(), true, 'the check button always answers');
+  await submit.click();
+  assert.equal(await focused(), 'company-id');
+  await axe(page, 'form with a wrong number');
+
+  await page.click('button[aria-label="Clear the company number"]');
+  assert.equal(await id.inputValue(), '');
+  assert.equal(await focused(), 'company-id');
+
+  await id.fill('0001234567');
+  assert.match(await idNote.textContent(), /Format valid.*KRS \(0001234567\)/s);
+  assert.doesNotMatch(await idNote.textContent(), /Checksum/);
+
+  await account.fill('6110901014');
+  await submit.click();
+  assert.match(await page.locator('#bank-account-status').textContent(), /26 digits.*has 10/);
+  assert.equal(await focused(), 'bank-account');
+
+  await id.fill('5493006MHB84DD0ZWV18');
+  await account.fill('PL58103015080000000503131332');
+  assert.equal(await page.locator('text=We cannot compare the account').count(), 1);
+  assert.deepEqual(asked, [], 'a wrong or unfinished form asks no register');
+  assert.equal(await page.locator('#result').count(), 0);
+  await context.close();
+}
+
+async function testDirectLookup(browser, baseUrl) {
+  const { context, page } = await open(browser, baseUrl, '/en/');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl });
+  await mockRegisters(page, WHITE_LIST_SUBJECT);
   await page.click('text=Try an example');
+  assert.ok(await page.locator('#company-id-status', { hasText: 'Checksum valid' }).count());
   assert.ok(await page.locator('.api-pill', { hasText: 'Straight from your browser' }).count());
   await page.click('button[type="submit"]');
   await page.waitForSelector('#result-heading');
-  assert.ok(await page.locator('.stamp-check, .stamp-clear').count());
+  assert.ok(await page.locator('.result .stamp-check, .result .stamp-clear').count());
   assert.ok(await page.locator('text=EXAMPLE TEST SA').count());
   assert.ok(await page.locator('text=Yes, the account is on the white list').count());
   assert.ok(await page.locator('.finding-list >> text=Check in the register').count());
   await axe(page, 'direct lookup result');
+
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.click('button:has-text("Copy the number PL5260250995")');
+  await page.waitForSelector('.finding-list button:has-text("Copied")');
+  assert.equal(await clipboard(), 'PL5260250995');
+  await page.click('button:has-text("Copy the result")');
+  await page.waitForSelector('.result-actions button:has-text("Copied")');
+  const copied = await clipboard();
+  for (const part of [
+    'EXAMPLE TEST SA',
+    'NIP: 5260250995',
+    'Yes, the account is on the white list',
+  ])
+    assert.ok(copied.includes(part), `the copied result holds "${part}"`);
+
+  await page.click('text=Check another company');
+  await page.waitForFunction(() => document.activeElement?.id === 'company-id');
+  assert.equal(await page.locator('#result').count(), 0);
+  assert.equal(await page.inputValue('#company-id'), '');
+  assert.equal(await page.inputValue('#bank-account'), '');
+  assert.ok(
+    await page.evaluate(() => {
+      const { top, bottom } = document.getElementById('company-id').getBoundingClientRect();
+      return top >= 0 && bottom <= window.innerHeight;
+    }),
+    'the empty field is on the screen',
+  );
+  await context.close();
+}
+
+async function testLookupWithoutMatch(browser, baseUrl) {
+  const { context, page } = await open(browser, baseUrl, '/en/');
+  await mockRegisters(page, null);
+  await page.fill('#company-id', '5493006MHB84DD0ZWV18');
+  await page.fill('#bank-account', 'PL58103015080000000503131332');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#result-heading');
+  assert.equal(
+    await page.textContent('#result-heading'),
+    'No confirmed match for 5493006MHB84DD0ZWV18',
+  );
+  assert.ok(await page.locator('.meta-list >> text=Not compared with the white list').count());
+  await axe(page, 'lookup without a match');
   await context.close();
 }
 
@@ -326,24 +427,135 @@ async function testMobileMenu(browser, baseUrl) {
   await context.close();
 }
 
-async function testPaginationAndSidebar(browser, baseUrl) {
-  const { context, page } = await open(browser, baseUrl, '/en/examples/', { reduced: false });
-  assert.equal(await page.locator('.case-card').count(), 5);
-  await page.click('button[aria-label="Page 2"]');
-  assert.ok(page.url().includes('page=2'));
-  await page.selectOption('#page-size', '10');
-  assert.ok(page.url().includes('size=10'));
-  assert.equal(await page.locator('.case-card').count(), 10);
-  await page.goto(`${baseUrl}/en/examples/?page=3&size=5`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('.case-card').count(), 2);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.click('.toc-desktop a[href="#cases"]');
-  await page.waitForFunction(
-    () =>
-      document.querySelector('.toc-desktop a[aria-current="location"]')?.getAttribute('href') ===
-      '#cases',
+async function testVerdictFilter(browser, baseUrl) {
+  const { context, page } = await open(browser, baseUrl, '/en/examples/');
+  const rows = page.locator('.case-row');
+  const checked = () => page.locator('input[name="verdict"]:checked').getAttribute('value');
+  assert.equal(await rows.count(), 12, 'all cases are listed at the start');
+  const counts = await page.$$eval('.choice', (nodes) =>
+    nodes.map((node) => [
+      node.querySelector('input').value,
+      Number(node.querySelector('.choice-count').textContent),
+    ]),
   );
+  assert.equal(counts.length, 5);
+  let sum = 0;
+  for (const [value, count] of counts) {
+    await page.check(`input[name="verdict"][value="${value}"]`);
+    assert.equal(await rows.count(), count, `${value} lists as many cases as it announces`);
+    if (value === 'all') continue;
+    sum += count;
+    assert.equal(await page.locator(`.case-row .stamp-${value}`).count(), count);
+    assert.ok(page.url().includes(`?verdict=${value}`));
+    assert.match(await page.textContent('.case-count'), new RegExp(`Showing ${count} of 12`));
+  }
+  assert.equal(sum, 12, 'every case has exactly one verdict');
+  await page.focus('input[name="verdict"]:checked');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await checked(), 'all', 'arrow keys move between the choices');
+  assert.ok(!page.url().includes('verdict='));
+  await page.goto(`${baseUrl}/en/examples/?verdict=check#cases`, { waitUntil: 'networkidle' });
+  assert.equal(await checked(), 'check');
+  assert.equal(await rows.count(), counts.find(([value]) => value === 'check')[1]);
+  await axe(page, 'filtered examples');
+  await page.goto(`${baseUrl}/en/examples/?page=3&size=5`, { waitUntil: 'networkidle' });
+  assert.equal(await rows.count(), 12, 'an address of the old pages still shows the cases');
   await context.close();
+}
+
+async function testSectionList(browser, baseUrl) {
+  const { context, page } = await open(browser, baseUrl, '/en/how-it-works/', {
+    reduced: false,
+    width: 1440,
+  });
+  const current = (href) =>
+    page.waitForFunction(
+      (target) =>
+        document.querySelector('.toc-desktop a[aria-current="location"]')?.getAttribute('href') ===
+        target,
+      href,
+      { timeout: 5000 },
+    );
+  await page.click('.toc-desktop a[href="#privacy"]');
+  await current('#privacy');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await current('#steps');
+  await context.close();
+}
+
+async function testFloatingButtons(browser, baseUrl) {
+  for (const reduced of [true, false]) {
+    const { context, page } = await open(browser, baseUrl, '/en/', {
+      width: 390,
+      height: 800,
+      reduced,
+    });
+    const boxes = () =>
+      page.$$eval('.supb__toggle, .a11yp__toggle', (nodes) =>
+        nodes.map((node) => {
+          const { left, right, top, width } = node.getBoundingClientRect();
+          return { left, right, top, width };
+        }),
+      );
+    const settle = () => page.waitForTimeout(400);
+    const scrollTo = async (top) => {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await settle();
+    };
+    const start = await boxes();
+    assert.equal(start.length, 2);
+    assert.ok(
+      start.every((box) => box.left > 300 && box.right <= 390 && box.top < 800),
+      'on a phone the buttons stand in the right corner',
+    );
+    await scrollTo(1200);
+    assert.ok(
+      (await boxes()).every((box) => box.top >= 800 && box.width === 48),
+      'they leave the screen while the page is read',
+    );
+    await scrollTo(1000);
+    assert.ok(
+      (await boxes()).every((box) => box.top < 800),
+      'they come back on the way up',
+    );
+    await scrollTo(1600);
+    await page.focus('.a11yp__toggle');
+    await settle();
+    assert.ok(
+      (await boxes()).every((box) => box.top < 800),
+      'they come back for the keyboard',
+    );
+    await page.click('.supb__toggle');
+    const panel = await page.locator('.supb__panel').boundingBox();
+    assert.ok(panel.x >= 0 && panel.x + panel.width <= 390, 'the panel opens inside the screen');
+    await page.keyboard.press('Escape');
+    await scrollTo(1e6);
+    const covered = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll('.supb__toggle, .a11yp__toggle')].map((node) =>
+        node.getBoundingClientRect(),
+      );
+      return [...document.querySelectorAll('.footer-bottom p, .footer-bottom a, .footer-support a')]
+        .filter((node) => {
+          const box = node.getBoundingClientRect();
+          return buttons.some(
+            (button) =>
+              box.right > button.left &&
+              box.left < button.right &&
+              box.bottom > button.top &&
+              box.top < button.bottom,
+          );
+        })
+        .map((node) => node.textContent.trim());
+    });
+    assert.deepEqual(covered, [], 'the end of the page stays clear of the buttons');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await settle();
+    assert.ok(
+      (await boxes()).every((box) => box.left === 16),
+      'on a computer they stand on the left as before',
+    );
+    await context.close();
+  }
 }
 
 async function testThemeAndMotion(browser, baseUrl) {
@@ -353,14 +565,15 @@ async function testThemeAndMotion(browser, baseUrl) {
     await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
     'dark',
   );
-  const hidden = await page.evaluate(
-    () =>
-      [...document.querySelectorAll('[data-reveal]')].filter(
-        (n) => getComputedStyle(n).opacity !== '1',
-      ).length,
-  );
-  assert.equal(hidden, 0, 'reduced motion shows all revealed blocks immediately');
   await context.close();
+  for (const reduced of [true, false]) {
+    const { context: plain, page: home } = await open(browser, baseUrl, '/en/', { reduced });
+    const faded = await home.$$eval('main .sidebar-content *, .next-steps *', (nodes) =>
+      nodes.filter((node) => getComputedStyle(node).opacity !== '1').map((node) => node.className),
+    );
+    assert.deepEqual(faded, [], 'nothing below the hero waits for scrolling to appear');
+    await plain.close();
+  }
 }
 
 async function run() {
@@ -371,12 +584,16 @@ async function run() {
     await testOverflow(browser, baseUrl);
     await testCrawl(browser, baseUrl);
     await testBreadcrumbs(browser, baseUrl);
+    await testFormFields(browser, baseUrl);
     await testDirectLookup(browser, baseUrl);
+    await testLookupWithoutMatch(browser, baseUrl);
     await testMobileMenu(browser, baseUrl);
-    await testPaginationAndSidebar(browser, baseUrl);
+    await testVerdictFilter(browser, baseUrl);
+    await testSectionList(browser, baseUrl);
+    await testFloatingButtons(browser, baseUrl);
     await testThemeAndMotion(browser, baseUrl);
     console.log(
-      'Verifirm e2e suite passed: axe WCAG 2.2 AA, overflow 320-1440, crawl, redirects, hreflang, breadcrumbs, CSP, menu, pagination, direct lookup.',
+      'Verifirm e2e suite passed: axe WCAG 2.2 AA, overflow 320-1440, crawl, redirects, hreflang, breadcrumbs, CSP, menu, form messages, direct lookup, verdict filter, section list, floating buttons.',
     );
   } finally {
     await browser.close();
