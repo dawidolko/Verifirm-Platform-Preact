@@ -271,7 +271,11 @@ const WHITE_LIST_SUBJECT = {
   accountNumbers: ['58103015080000000503131332'],
 };
 
-async function mockRegisters(page, subject) {
+const KRS_ENTRY = {
+  odpis: { dane: { dzial1: { danePodmiotu: { nazwa: 'EXAMPLE TEST SA' } } } },
+};
+
+async function mockRegisters(page, subject, krsEntry = null) {
   const asked = [];
   await page.route('https://wl-api.mf.gov.pl/**', (route) => {
     asked.push(route.request().url());
@@ -282,14 +286,17 @@ async function mockRegisters(page, subject) {
       body: JSON.stringify({ result: { subject } }),
     });
   });
-  for (const pattern of ['https://api-krs.ms.gov.pl/**', 'https://api.gleif.org/**']) {
+  for (const [pattern, entry] of [
+    ['https://api-krs.ms.gov.pl/**', krsEntry],
+    ['https://api.gleif.org/**', null],
+  ]) {
     await page.route(pattern, (route) => {
       asked.push(route.request().url());
       return route.fulfill({
-        status: 404,
+        status: entry ? 200 : 404,
         contentType: 'application/json',
         headers: CORS,
-        body: '{}',
+        body: JSON.stringify(entry ?? {}),
       });
     });
   }
@@ -349,13 +356,18 @@ async function testFormFields(browser, baseUrl) {
 async function testDirectLookup(browser, baseUrl) {
   const { context, page } = await open(browser, baseUrl, '/en/');
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl });
-  await mockRegisters(page, WHITE_LIST_SUBJECT);
+  const asked = await mockRegisters(page, WHITE_LIST_SUBJECT, KRS_ENTRY);
   await page.click('text=Try an example');
   assert.ok(await page.locator('#company-id-status', { hasText: 'Checksum valid' }).count());
   assert.ok(await page.locator('.api-pill', { hasText: 'Straight from your browser' }).count());
   await page.click('button[type="submit"]');
   await page.waitForSelector('#result-heading');
-  assert.ok(await page.locator('.result .stamp-check, .result .stamp-clear').count());
+  assert.equal(await page.locator('.result .stamp-clear').count(), 1);
+  assert.equal(await page.locator('.finding-list >> text=Not found').count(), 0);
+  assert.ok(
+    asked.some((url) => url.includes('/OdpisAktualny/0000010681?')),
+    'KRS is asked by the number from the white list',
+  );
   assert.ok(await page.locator('text=EXAMPLE TEST SA').count());
   assert.ok(await page.locator('text=Yes, the account is on the white list').count());
   assert.ok(await page.locator('.finding-list >> text=Check in the register').count());
@@ -404,6 +416,28 @@ async function testLookupWithoutMatch(browser, baseUrl) {
   assert.ok(await page.locator('.meta-list >> text=Not compared with the white list').count());
   await axe(page, 'lookup without a match');
   await context.close();
+}
+
+async function testKrsRow(browser, baseUrl) {
+  const cases = [
+    { subject: WHITE_LIST_SUBJECT, stamp: 'check', status: 'Not found' },
+    { subject: { ...WHITE_LIST_SUBJECT, krs: null }, stamp: 'clear', status: 'Does not apply' },
+  ];
+  for (const { subject, stamp, status } of cases) {
+    const { context, page } = await open(browser, baseUrl, '/en/');
+    await mockRegisters(page, subject);
+    await page.fill('#company-id', '5260250995');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#result-heading');
+    assert.equal(await page.locator(`.result .stamp-${stamp}`).count(), 1, `verdict: ${status}`);
+    assert.equal(
+      await page.textContent('.finding-list li:first-child .badge'),
+      status,
+      'the KRS row',
+    );
+    await axe(page, `result with KRS: ${status}`);
+    await context.close();
+  }
 }
 
 async function testMobileMenu(browser, baseUrl) {
@@ -587,6 +621,7 @@ async function run() {
     await testFormFields(browser, baseUrl);
     await testDirectLookup(browser, baseUrl);
     await testLookupWithoutMatch(browser, baseUrl);
+    await testKrsRow(browser, baseUrl);
     await testMobileMenu(browser, baseUrl);
     await testVerdictFilter(browser, baseUrl);
     await testSectionList(browser, baseUrl);

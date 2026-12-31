@@ -5,7 +5,8 @@
 import type { IdentifierKind } from '../../src/lib/identifiers';
 
 export type RegisterKey = 'krs' | 'vat_whitelist' | 'vies' | 'gleif';
-export type RegisterStatus = 'ok' | 'warning' | 'danger' | 'not_found' | 'manual' | 'error';
+export type RegisterStatus =
+  'ok' | 'warning' | 'danger' | 'not_found' | 'not_applicable' | 'manual' | 'error';
 export type VerdictLevel = 'clear' | 'check' | 'stop' | 'incomplete';
 
 export interface RegisterFinding {

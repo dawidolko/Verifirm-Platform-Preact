@@ -13,7 +13,8 @@ The registers do not allow calls from a browser, so a Cloudflare Worker queries 
 
 - Static prerendered pages: `vite build` (client), `vite build --ssr` (server bundle), `scripts/postbuild.mjs` renders every route and locale, writes 404, redirects, sitemap and llms.txt.
 - Lookups: with `WORKER_URL` empty the browser runs `worker/src/registers.ts` directly against registers that allow CORS (VAT white list, KRS, GLEIF); VIES blocks browsers, so its row has the status `manual` and a link to the register. With a Worker URL the same code runs at the edge and queries VIES too. No register needs a key; CEIDG was dropped in 0.3.1 because its API needs a token.
-- Verdict logic lives in `worker/src/verdict.ts` and is shared by both paths.
+- Verdict logic lives in `worker/src/verdict.ts` and is shared by both paths. The first rule that matches wins: `stop` for an account that is not on the white list or a register that reports a discrepancy; `check` for a warning, or no entry in one register while another confirms; `incomplete` when no register confirms; `check` when a register failed while another confirmed; otherwise `clear`. The statuses `manual` and `not_applicable` never count.
+- KRS after a NIP: the white list gives the KRS number and `queryRegisters` asks KRS by it in its second pass. A 404 is then `not_found` with the summary `krs_number_unknown`. When the white list knows the payer but gives no KRS number, KRS is not asked and its row is `not_applicable`.
 - Privacy: no cookies, no analytics, no logs; natural persons are never profiled.
 
 ## Controls

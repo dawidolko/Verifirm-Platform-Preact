@@ -1,7 +1,9 @@
 /*
  * Pure trust-check verdict calculator for Verifirm.
  * Combines register findings into one of four transparent states: clear, check, stop or incomplete.
- * A register left for the reader to open (status "manual") never counts against a company.
+ * A register left for the reader to open (status "manual") or one that does not apply to the
+ * entity never counts against a company. A register without an entry for a company that another
+ * one knows is a contradiction, so the verdict is then "check", never "clear".
  */
 import type { RegisterFinding, VerdictLevel } from './types';
 
@@ -30,7 +32,10 @@ export function computeVerdict(
   }
 
   const okFindings = registers.filter((item) => item.status === 'ok');
-  const warnings = registers.filter((item) => item.status === 'warning');
+  const known = registers.some((item) => item.status === 'ok' || item.status === 'warning');
+  const warnings = registers.filter(
+    (item) => item.status === 'warning' || (item.status === 'not_found' && known),
+  );
   const errors = registers.filter((item) => item.status === 'error');
 
   if (warnings.length > 0) {

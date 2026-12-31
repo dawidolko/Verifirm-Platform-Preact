@@ -25,6 +25,7 @@
 ## Features
 
 - One field for NIP, KRS, REGON, EU VAT or LEI with checksum validation in the browser, plus an optional bank account checked against the VAT white list. The field counts the characters while you type, calls a number wrong only when it is complete, and the check button always says what is missing.
+- A NIP also leads to KRS: the white list gives the KRS number and KRS is asked by it. No entry there means "check this", never "all clear"; for a payer without a KRS number, such as a sole trader, the row says that KRS does not apply.
 - Verdict stamp, company card, per-register findings with official links, change timeline. The whole result can be copied as text, and so can the number to paste into VIES.
 - Works without a server or any key: the browser asks the VAT white list, KRS and GLEIF directly; VIES refuses requests from web pages, so the result links to it (the optional keyless Worker in `worker/` can query it instead).
 - Pages: home (with a list of the registers and one example check per verdict), how it works, registers, twelve example checks with a filter by verdict that the address remembers, sources with image credits, support, accessibility statement. Polish at `/`, English at `/en/`, same English slugs.

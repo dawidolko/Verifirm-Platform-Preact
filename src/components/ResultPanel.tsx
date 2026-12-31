@@ -36,7 +36,8 @@ export const STATUS_CLASS: Record<RegisterStatus, string> = {
   ok: 'badge-ok',
   warning: 'badge-warn',
   danger: 'badge-stop',
-  not_found: 'badge-muted',
+  not_found: 'badge-warn',
+  not_applicable: 'badge-muted',
   manual: 'badge-muted',
   error: 'badge-warn',
 };
@@ -47,6 +48,7 @@ export function statusLabel(locale: Locale, status: RegisterStatus): string {
     warning: 'status.warning',
     danger: 'status.danger',
     not_found: 'status.notFound',
+    not_applicable: 'status.notApplicable',
     manual: 'status.manual',
     error: 'status.error',
   };

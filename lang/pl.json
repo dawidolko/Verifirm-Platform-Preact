@@ -80,7 +80,7 @@
   "verdict.clear": "Wszystko w porządku",
   "verdict.clearSub": "Podmiot potwierdzony w sprawdzonych rejestrach, bez ostrzeżeń.",
   "verdict.check": "Sprawdź dokładniej",
-  "verdict.checkSub": "Rejestr zgłosił ostrzeżenie albo był chwilowo niedostępny.",
+  "verdict.checkSub": "Rejestr zgłosił ostrzeżenie, nie ma wpisu albo nie odpowiedział.",
   "verdict.stop": "Stop, nie płać jeszcze",
   "verdict.stopSub": "Wykryto niezgodność, na przykład konto spoza białej listy.",
   "verdict.incomplete": "Brak potwierdzenia",
@@ -222,8 +222,8 @@
   "howPage.verdicts.title": "Cztery werdykty i kiedy się pojawiają",
   "howPage.verdicts.lead": "Reguły są proste i jawne. Kolejność ma znaczenie: pierwsza pasująca wygrywa.",
   "howPage.verdicts.stop": "Konto z faktury nie jest na białej liście tego podatnika.",
-  "howPage.verdicts.check": "Któryś rejestr zwrócił ostrzeżenie (na przykład VAT zwolniony albo niezarejestrowany) albo część rejestrów nie odpowiedziała mimo potwierdzenia w innych.",
-  "howPage.verdicts.clear": "Co najmniej jeden rejestr potwierdza podmiot i żaden nie ostrzega ani nie zawiódł. Rejestr, który sprawdzasz sam, się nie liczy.",
+  "howPage.verdicts.check": "Któryś rejestr zwrócił ostrzeżenie (na przykład VAT zwolniony albo niezarejestrowany), nie ma wpisu firmy, którą potwierdza inny, albo nie odpowiedział.",
+  "howPage.verdicts.clear": "Co najmniej jeden rejestr potwierdza podmiot, żaden nie ostrzega, nie zawiódł i nie zgłosił braku wpisu. Nie liczy się rejestr, który sprawdzasz sam, ani KRS przy podatniku bez numeru KRS.",
   "howPage.verdicts.incomplete": "Żaden rejestr nie potwierdził podmiotu, na przykład brak wpisu albo brak odpowiedzi wszystkich rejestrów.",
   "howPage.bank.title": "Sprawdzanie konta bankowego",
   "howPage.bank.p1": "Przelew na konto spoza białej listy może utrudnić zaliczenie kosztu do podatku i uruchamia odpowiedzialność solidarną przy dużych kwotach. Dlatego konto z faktury porównujemy z rachunkami zgłoszonymi przez tego podatnika.",
@@ -495,5 +495,8 @@
   "copy.failed": "Przeglądarka nie pozwoliła skopiować",
   "filter.verdict": "Pokaż werdykt",
   "filter.all": "Wszystkie",
-  "filter.shown": "Pokazano: {count} z {total}"
+  "filter.shown": "Pokazano: {count} z {total}",
+  "status.notApplicable": "Nie dotyczy",
+  "finding.krs_number_unknown": "Biała lista podaje numer KRS, ale ten rejestr nie ma takiego wpisu.",
+  "finding.no_krs_number": "Biała lista nie podaje numeru KRS. Tak jest na przykład przy jednoosobowej działalności."
 }

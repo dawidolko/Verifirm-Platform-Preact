@@ -80,7 +80,7 @@
   "verdict.clear": "All clear",
   "verdict.clearSub": "Entity confirmed in the registers checked, with no warnings.",
   "verdict.check": "Check this",
-  "verdict.checkSub": "A register returned a warning or was temporarily unavailable.",
+  "verdict.checkSub": "A register returned a warning, has no entry or did not answer.",
   "verdict.stop": "Stop, do not pay yet",
   "verdict.stopSub": "A discrepancy was found, for example an account that is not on the white list.",
   "verdict.incomplete": "No confirmed match",
@@ -222,8 +222,8 @@
   "howPage.verdicts.title": "The four verdicts and when they appear",
   "howPage.verdicts.lead": "The rules are simple and open. Order matters: the first one that matches wins.",
   "howPage.verdicts.stop": "The invoice account is not on this taxpayer's white list.",
-  "howPage.verdicts.check": "A register returned a warning (for example VAT exempt or unregistered), or some registers did not answer even though others confirmed.",
-  "howPage.verdicts.clear": "At least one register confirms the entity and none warns or failed. A register you check yourself does not count.",
+  "howPage.verdicts.check": "A register returned a warning (for example VAT exempt or unregistered), has no entry for a company that another one confirms, or did not answer.",
+  "howPage.verdicts.clear": "At least one register confirms the entity, and none warns, failed or has no entry. A register you check yourself does not count, and neither does KRS for a payer without a KRS number.",
   "howPage.verdicts.incomplete": "No register confirmed the entity, for example no entry or no answer from any register.",
   "howPage.bank.title": "Checking the bank account",
   "howPage.bank.p1": "A payment to an account outside the white list can make the cost harder to deduct for tax and can trigger joint liability for large amounts. That is why we compare the invoice account with the accounts reported by that taxpayer.",
@@ -495,5 +495,8 @@
   "copy.failed": "The browser did not allow copying",
   "filter.verdict": "Show the verdict",
   "filter.all": "All",
-  "filter.shown": "Showing {count} of {total}"
+  "filter.shown": "Showing {count} of {total}",
+  "status.notApplicable": "Does not apply",
+  "finding.krs_number_unknown": "The white list gives a KRS number, but this register has no such entry.",
+  "finding.no_krs_number": "The white list gives no KRS number. That is the case for a sole trader, for example."
 }
