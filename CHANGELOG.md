@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 (2026-12-31)
+
+A form that explains itself, a result you can pass on, and shorter pages.
+
+- The check button always works. With an empty, short or wrong number it says what is wrong at the field and moves the cursor there; no register is asked. Before, it was grey without a reason.
+- A number is no longer called wrong while you type it. The field counts the characters and judges only a complete number, or one you have left.
+- Ten digits that start with 00 are read as a KRS number. Numbers above 0001000000, given to newer companies, were refused as a NIP with a bad checksum.
+- KRS and foreign VAT numbers say "format valid", because they have no checksum we could compute.
+- Each field has its own clear button, and one large button starts the check. When the account cannot be compared (an LEI or a foreign VAT number), the form says so.
+- "All clear" no longer stands next to "not found". When the white list gives a KRS number that KRS does not know, the verdict is "check this" with that reason. For a payer without a KRS number, such as a sole trader, the KRS row says "does not apply".
+- Result: "Check another company" empties the form and goes back to it, "Copy the result" copies everything as text, and the VIES row copies the VAT number to paste there. When nothing is found, the heading names the number instead of "company with no name".
+- Home: the registers are one list with the way each is reached, and the examples show one case per verdict. The two sideways rails, which hid most of their cards, are gone, and so is the block that listed the registers again. The GLEIF snapshot stays on the Sources page and its number in the hero.
+- Examples: all twelve cases on one page with a filter by verdict; the address keeps the choice. Old addresses with page numbers still open the list.
+- Phones: the steps, the next pages and the footer take less height. The support and accessibility buttons stand in the right corner and slide away while you scroll down.
+- The section list goes back to the first section at the top of the page. Blocks no longer fade in while scrolling.
+
 ## 0.4.2 (2026-12-26)
 
 New pictures for shared links.

@@ -67,6 +67,13 @@ describe('identifier validation', () => {
 });
 
 describe('identifier edge cases', () => {
+  it('reads ten digits that start with 00 as a KRS number, also above 0001000000', () => {
+    for (const raw of ['0000010681', '0001000001', '0001234567']) {
+      expect(parseIdentifier(raw)).toEqual({ kind: 'krs', normalized: raw, valid: true });
+    }
+    expect(parseIdentifier('1010000001').kind).toBe('nip');
+  });
+
   it('rejects hostile and malformed input without throwing', () => {
     for (const raw of ['', '   ', 'PL../../x', "'; DROP TABLE", 'A'.repeat(500), '0000000000']) {
       expect(parseIdentifier(raw).valid).toBe(false);

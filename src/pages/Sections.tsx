@@ -8,20 +8,18 @@ import credits from '../../data/credits.json';
 import {
   NextSteps,
   ReachBadge,
-  Reveal,
   SectionHeading,
   SidebarLayout,
   SnapshotCard,
-  SupportCta,
 } from '../components/Blocks';
-import { ExampleCard } from '../components/ExampleCard';
+import { ExampleRow } from '../components/ExampleRow';
 import { Icon } from '../components/Icon';
 import { PageHero, type HeroFigure } from '../components/PageHero';
-import { Pagination, PAGE_SIZES } from '../components/Pagination';
 import type { SectionItem } from '../components/SectionNav';
 import { Stamp } from '../components/Stamp';
 import { SupportIcon } from '../components/SupportIcon';
-import { EXAMPLE_CASES } from '../lib/examples';
+import { VerdictFilter, type VerdictChoice } from '../components/VerdictFilter';
+import { EXAMPLE_CASES, LEVELS } from '../lib/examples';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath } from '../lib/routes';
 import { REGISTERS } from '../lib/registers-info';
@@ -34,9 +32,6 @@ import {
   GITHUB_SPONSORS_URL,
   PATRONITE_URL,
 } from '../lib/support';
-import type { VerdictLevel } from '../../worker/src/types';
-
-const LEVELS: readonly VerdictLevel[] = ['clear', 'check', 'stop', 'incomplete'];
 
 const CREDIT_TEXT: Record<string, { title: MessageKey; license: MessageKey; usage: MessageKey }> = {
   hero: { title: 'credit.hero.title', license: 'credit.hero.license', usage: 'credit.hero.usage' },
@@ -112,10 +107,10 @@ export function HowItWorks({ locale }: { locale: Locale }) {
           <ol class="long-steps">
             {(['one', 'two', 'three', 'four'] as const).map((id) => (
               <li key={id}>
-                <Reveal class="card">
+                <div class="card">
                   <h3>{t(locale, `howPage.step.${id}.title` as MessageKey)}</h3>
                   <p>{t(locale, `howPage.step.${id}.text` as MessageKey)}</p>
-                </Reveal>
+                </div>
               </li>
             ))}
           </ol>
@@ -164,10 +159,10 @@ export function HowItWorks({ locale }: { locale: Locale }) {
           <ul class="verdict-rules">
             {LEVELS.map((level) => (
               <li key={level}>
-                <Reveal class="rule-row">
+                <div class="rule-row">
                   <Stamp locale={locale} level={level} />
                   <p>{t(locale, `howPage.verdicts.${level}` as MessageKey)}</p>
-                </Reveal>
+                </div>
               </li>
             ))}
           </ul>
@@ -275,7 +270,7 @@ export function Registers({ locale }: { locale: Locale }) {
             class="section"
             aria-labelledby={`${info.anchor}-title`}
           >
-            <Reveal class="card register-detail">
+            <div class="card register-detail">
               <div class="detail-head">
                 <span class="card-icon">
                   <Icon name={info.icon} size={24} />
@@ -305,7 +300,7 @@ export function Registers({ locale }: { locale: Locale }) {
                 <ExternalLink href={info.homeUrl}>{t(locale, 'regsPage.official')}</ExternalLink>
                 <ExternalLink href={info.docsUrl}>{t(locale, 'regsPage.docs')}</ExternalLink>
               </p>
-            </Reveal>
+            </div>
           </section>
         ))}
       </SidebarLayout>
@@ -319,40 +314,33 @@ const EXAMPLE_SECTIONS: readonly SectionItem[] = [
   { id: 'cases', key: 'sections.cases' },
 ];
 
-function readUrlState(): { page: number; size: number } {
-  const params = new URLSearchParams(window.location.search);
-  const size = Number(params.get('size'));
-  const page = Number(params.get('page'));
-  return {
-    size: PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0],
-    page: Number.isInteger(page) && page >= 1 ? page : 1,
-  };
+const VERDICT_OPTIONS: readonly { id: VerdictChoice; count: number }[] = [
+  { id: 'all', count: EXAMPLE_CASES.length },
+  ...LEVELS.map((level) => ({
+    id: level,
+    count: EXAMPLE_CASES.filter((example) => example.level === level).length,
+  })),
+];
+
+function readVerdict(): VerdictChoice {
+  const value = new URLSearchParams(window.location.search).get('verdict');
+  return LEVELS.find((level) => level === value) ?? 'all';
 }
 
 export function Examples({ locale }: { locale: Locale }) {
-  const [view, setView] = useState({ page: 1, size: PAGE_SIZES[0] });
-  const last = Math.max(1, Math.ceil(EXAMPLE_CASES.length / view.size));
-  const page = Math.min(view.page, last);
+  const [verdict, setVerdict] = useState<VerdictChoice>('all');
 
   useEffect(() => {
-    setView(readUrlState());
+    setVerdict(readVerdict());
   }, []);
 
-  function change(nextPage: number, nextSize: number) {
-    setView({ page: nextPage, size: nextSize });
-    const params = new URLSearchParams();
-    if (nextPage > 1) params.set('page', String(nextPage));
-    if (nextSize !== PAGE_SIZES[0]) params.set('size', String(nextSize));
-    const query = params.toString();
-    window.history.replaceState(
-      null,
-      '',
-      `${window.location.pathname}${query ? `?${query}` : ''}#cases`,
-    );
-    document.getElementById('cases-title')?.scrollIntoView({ block: 'start' });
+  function choose(next: VerdictChoice) {
+    setVerdict(next);
+    const query = next === 'all' ? '' : `?verdict=${next}`;
+    window.history.replaceState(null, '', `${window.location.pathname}${query}#cases`);
   }
 
-  const slice = EXAMPLE_CASES.slice((page - 1) * view.size, page * view.size);
+  const cases = EXAMPLE_CASES.filter((example) => verdict === 'all' || example.level === verdict);
 
   return (
     <>
@@ -390,20 +378,20 @@ export function Examples({ locale }: { locale: Locale }) {
             title={t(locale, 'examplesPage.cases.title')}
             lead={t(locale, 'examplesPage.cases.lead')}
           />
-          <ul class="case-list case-grid">
-            {slice.map((example) => (
-              <li key={example.id}>
-                <ExampleCard locale={locale} example={example} />
-              </li>
+          <VerdictFilter
+            locale={locale}
+            value={verdict}
+            options={VERDICT_OPTIONS}
+            onChange={choose}
+          />
+          <p class="case-count" role="status">
+            {t(locale, 'filter.shown', { count: cases.length, total: EXAMPLE_CASES.length })}
+          </p>
+          <ul class="case-list">
+            {cases.map((example) => (
+              <ExampleRow key={example.id} locale={locale} example={example} registers />
             ))}
           </ul>
-          <Pagination
-            locale={locale}
-            total={EXAMPLE_CASES.length}
-            page={page}
-            size={view.size}
-            onChange={change}
-          />
         </section>
       </SidebarLayout>
       <NextSteps locale={locale} pages={['how-it-works', 'registers', 'home']} />
@@ -572,7 +560,7 @@ export function Support({ locale }: { locale: Locale }) {
         <section id="ways" class="section" aria-labelledby="ways-title">
           <SectionHeading id="ways" title={t(locale, 'supportPage.ways.title')} />
           <div class="card-grid">
-            <Reveal class="card">
+            <div class="card">
               <div class="card-icon">
                 <Icon name="heart" size={24} />
               </div>
@@ -586,8 +574,8 @@ export function Support({ locale }: { locale: Locale }) {
               >
                 {t(locale, 'supportPage.ways.open')}
               </a>
-            </Reveal>
-            <Reveal class="card" delay={1}>
+            </div>
+            <div class="card">
               <div class="card-icon">
                 <SupportIcon name="cup" size={24} />
               </div>
@@ -601,9 +589,9 @@ export function Support({ locale }: { locale: Locale }) {
               >
                 {t(locale, 'supportPage.ways.coffeeOpen')}
               </a>
-            </Reveal>
+            </div>
             {PATRONITE_URL ? (
-              <Reveal class="card" delay={1}>
+              <div class="card">
                 <div class="card-icon">
                   <Icon name="heart" size={24} />
                 </div>
@@ -617,9 +605,9 @@ export function Support({ locale }: { locale: Locale }) {
                 >
                   {t(locale, 'supportPage.ways.open')}
                 </a>
-              </Reveal>
+              </div>
             ) : null}
-            <Reveal class="card" delay={2}>
+            <div class="card">
               <div class="card-icon">
                 <Icon name="code" size={24} />
               </div>
@@ -633,7 +621,7 @@ export function Support({ locale }: { locale: Locale }) {
               >
                 {t(locale, 'footer.sourceCode')}
               </a>
-            </Reveal>
+            </div>
           </div>
         </section>
         <section id="free" class="section" aria-labelledby="free-title">
@@ -648,7 +636,6 @@ export function Support({ locale }: { locale: Locale }) {
           </ul>
         </section>
       </SidebarLayout>
-      <SupportCta locale={locale} />
       <NextSteps locale={locale} pages={['home', 'sources', 'accessibility']} />
     </>
   );
@@ -726,7 +713,6 @@ export function NotFound({ locale }: { locale: Locale }) {
   return (
     <section class="page-header not-found" aria-labelledby="page-title">
       <div class="container">
-        <p class="eyebrow">404</p>
         <h1 id="page-title">{t(locale, 'notFound.title')}</h1>
         <p class="lead">{t(locale, 'notFound.text')}</p>
         <p>

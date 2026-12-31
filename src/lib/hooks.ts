@@ -1,6 +1,7 @@
 /*
- * Small Preact hooks: reveal-on-scroll, scroll-spy for the section sidebar, count-up and
- * focus trap for the mobile drawer. All motion hooks do nothing under prefers-reduced-motion.
+ * Small Preact hooks: scroll-spy for the section sidebar (above the first section the first one
+ * is current), count-up and focus trap for the mobile drawer. The count-up does nothing under
+ * prefers-reduced-motion.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 
@@ -36,7 +37,14 @@ export function useScrollSpy(ids: readonly string[]): string {
       { rootMargin: '-18% 0px -62% 0px', threshold: 0 },
     );
     for (const element of elements) observer.observe(element);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (elements[0].getBoundingClientRect().top > window.innerHeight * 0.38) setActive(ids[0]);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [ids.join('|')]);
 
   useEffect(() => {
@@ -45,26 +53,6 @@ export function useScrollSpy(ids: readonly string[]): string {
   }, []);
 
   return active;
-}
-
-export function useReveal(): void {
-  useEffect(() => {
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) return undefined;
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-    );
-    for (const node of nodes) observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 }
 
 export function useCountUp(

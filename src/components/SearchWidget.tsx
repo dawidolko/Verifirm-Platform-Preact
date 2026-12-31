@@ -1,13 +1,22 @@
 /*
- * The search widget: one field for NIP, KRS, REGON, EU VAT or LEI with live checksum feedback,
- * an optional bank account field, example chips and the lookup call. Without the optional
- * Worker the widget says plainly that the browser asks the registers itself.
+ * The search widget: one field for NIP, KRS, REGON, EU VAT or LEI, an optional bank account and
+ * the lookup call. A field counts the characters while the number is typed and turns to an error
+ * only when the number is complete or the reader moves on. The check button always works: with a
+ * wrong number it names the reason at the field and moves the focus there, and asks no register.
+ * Without the optional Worker the widget says plainly that the browser asks the registers itself.
+ * The controls are native elements, so no component library is loaded for them.
  */
-import { useMemo } from 'preact/hooks';
-import { parseIdentifier, parsePolishAccount } from '../lib/identifiers';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import {
+  accountIsComparable,
+  accountStatus,
+  identifierStatus,
+  type AccountStatus,
+  type IdentifierStatus,
+} from '../lib/field-status';
 import { isWorkerConnected } from '../lib/lookup';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 const SAMPLE_NIP = '5260250995';
 const SAMPLE_ACCOUNT = 'PL58103015080000000503131332';
@@ -26,17 +35,167 @@ interface Props {
   onSubmit: () => void;
 }
 
+interface FieldMessage {
+  tone: 'ok' | 'stop';
+  text: string;
+  detail?: string;
+}
+
+function identifierHint(locale: Locale, status: IdentifierStatus): string {
+  if (status.state !== 'typing' || status.count === 0) return t(locale, 'form.identifierHint');
+  const key: MessageKey = status.digitsOnly ? 'validation.typingDigits' : 'validation.typingCode';
+  return t(locale, key, { count: status.count });
+}
+
+function identifierMessage(locale: Locale, status: IdentifierStatus): FieldMessage | null {
+  if (status.state === 'valid' && status.parsed) {
+    return {
+      tone: 'ok',
+      text: t(locale, status.hasChecksum ? 'validation.validChecksum' : 'validation.validFormat'),
+      detail: t(locale, 'validation.detected', {
+        kind: t(locale, `kind.${status.parsed.kind}` as MessageKey),
+        value: status.parsed.normalized,
+      }),
+    };
+  }
+  if (status.state === 'checksum')
+    return { tone: 'stop', text: t(locale, 'validation.invalidChecksum') };
+  if (status.state === 'length')
+    return { tone: 'stop', text: t(locale, 'validation.invalidLength') };
+  return null;
+}
+
+function accountMessage(locale: Locale, status: AccountStatus): FieldMessage | null {
+  if (status.state === 'valid') return { tone: 'ok', text: t(locale, 'validation.accountValid') };
+  if (status.state === 'checksum')
+    return { tone: 'stop', text: t(locale, 'validation.accountInvalid') };
+  if (status.state === 'length')
+    return { tone: 'stop', text: t(locale, 'validation.accountLength', { count: status.count }) };
+  return null;
+}
+
+function Field({
+  id,
+  name,
+  icon,
+  label,
+  placeholder,
+  value,
+  hint,
+  message,
+  required = false,
+  clearLabel,
+  inputRef,
+  onInput,
+  onSettle,
+}: {
+  id: string;
+  name: string;
+  icon: IconName;
+  label: string;
+  placeholder: string;
+  value: string;
+  hint: string;
+  message: FieldMessage | null;
+  required?: boolean;
+  clearLabel: string;
+  inputRef: { current: HTMLInputElement | null };
+  onInput: (value: string) => void;
+  onSettle: () => void;
+}) {
+  const wrong = message?.tone === 'stop';
+  return (
+    <div class="field">
+      <label for={id}>{label}</label>
+      <div class={`input-row${wrong ? ' is-wrong' : ''}`}>
+        <Icon name={icon} />
+        <input
+          id={id}
+          name={name}
+          ref={inputRef}
+          type="text"
+          inputMode="text"
+          maxLength={40}
+          value={value}
+          placeholder={placeholder}
+          required={required}
+          aria-invalid={wrong || undefined}
+          aria-describedby={`${id}-hint ${id}-status`}
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck={false}
+          onInput={(event) => onInput((event.currentTarget as HTMLInputElement).value)}
+          onBlur={() => {
+            if (value.trim()) onSettle();
+          }}
+        />
+        {value ? (
+          <button
+            type="button"
+            class="field-clear"
+            aria-label={clearLabel}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              onInput('');
+              inputRef.current?.focus();
+            }}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        ) : null}
+      </div>
+      <p id={`${id}-hint`} class="hint" hidden={message !== null}>
+        {hint}
+      </p>
+      <p id={`${id}-status`} class="status-line" aria-live="polite">
+        {message ? (
+          <>
+            <span class={`field-note field-note-${message.tone}`}>
+              <Icon name={wrong ? 'alert' : 'check'} size={18} />
+              {message.text}
+            </span>
+            {message.detail ? <span class="detected">{message.detail}</span> : null}
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+}
+
 export function SearchWidget({ locale, state, onChange, onSubmit }: Props) {
-  const parsed = useMemo(
-    () => (state.query.trim() ? parseIdentifier(state.query) : null),
-    [state.query],
+  const [settled, setSettled] = useState({ query: false, account: false });
+  const [asked, setAsked] = useState(false);
+  const queryRef = useRef<HTMLInputElement | null>(null);
+  const accountRef = useRef<HTMLInputElement | null>(null);
+  const query = useMemo(
+    () => identifierStatus(state.query, settled.query),
+    [state.query, settled.query],
   );
   const account = useMemo(
-    () => (state.account.trim() ? parsePolishAccount(state.account) : null),
-    [state.account],
+    () => accountStatus(state.account, settled.account),
+    [state.account, settled.account],
   );
-  const canSubmit = Boolean(parsed?.valid) && !(account && !account.valid) && !state.loading;
   const connected = isWorkerConnected();
+  const comparable = account.state === 'empty' || accountIsComparable(query.parsed);
+  const queryMessage: FieldMessage | null =
+    asked && query.state === 'empty'
+      ? { tone: 'stop', text: t(locale, 'validation.required') }
+      : identifierMessage(locale, query);
+
+  function submit() {
+    if (state.loading) return;
+    setSettled({ query: true, account: true });
+    setAsked(true);
+    if (query.state !== 'valid') {
+      queryRef.current?.focus();
+      return;
+    }
+    if (account.state !== 'empty' && account.state !== 'valid') {
+      accountRef.current?.focus();
+      return;
+    }
+    onSubmit();
+  }
 
   return (
     <form
@@ -44,9 +203,10 @@ export function SearchWidget({ locale, state, onChange, onSubmit }: Props) {
       id="verify"
       noValidate
       aria-labelledby="widget-title"
+      aria-busy={state.loading}
       onSubmit={(event) => {
         event.preventDefault();
-        if (canSubmit) onSubmit();
+        submit();
       }}
     >
       <div class="widget-head">
@@ -57,101 +217,71 @@ export function SearchWidget({ locale, state, onChange, onSubmit }: Props) {
         </span>
       </div>
 
-      <div class="field">
-        <label for="company-id">{t(locale, 'form.identifierLabel')}</label>
-        <div class="input-row">
-          <Icon name="search" />
-          <input
-            id="company-id"
-            name="q"
-            type="text"
-            inputMode="text"
-            maxLength={40}
-            value={state.query}
-            placeholder={t(locale, 'form.identifierPlaceholder')}
-            aria-describedby="company-id-hint company-id-status"
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck={false}
-            onInput={(event) =>
-              onChange({ query: (event.currentTarget as HTMLInputElement).value, error: null })
-            }
-          />
-        </div>
-        <p id="company-id-hint" class="hint">
-          {t(locale, 'form.identifierHint')}
-        </p>
-        <p id="company-id-status" class="status-line" aria-live="polite">
-          {parsed ? (
-            <>
-              <span class={parsed.valid ? 'badge badge-ok' : 'badge badge-stop'}>
-                {parsed.valid
-                  ? t(locale, 'validation.validChecksum')
-                  : t(locale, 'validation.invalidChecksum')}
-              </span>
-              <span class="detected">
-                {t(locale, 'validation.detected', {
-                  kind: t(locale, `kind.${parsed.kind}` as MessageKey),
-                  value: parsed.normalized,
-                })}
-              </span>
-            </>
-          ) : null}
-        </p>
-      </div>
+      <Field
+        id="company-id"
+        name="q"
+        icon="search"
+        label={t(locale, 'form.identifierLabel')}
+        placeholder={t(locale, 'form.identifierPlaceholder')}
+        value={state.query}
+        hint={identifierHint(locale, query)}
+        message={queryMessage}
+        required
+        clearLabel={t(locale, 'form.clearIdentifier')}
+        inputRef={queryRef}
+        onInput={(value) => {
+          setSettled((current) => ({ ...current, query: false }));
+          setAsked(false);
+          onChange({ query: value, error: null });
+        }}
+        onSettle={() => setSettled((current) => ({ ...current, query: true }))}
+      />
 
-      <div class="field">
-        <label for="bank-account">{t(locale, 'form.accountLabel')}</label>
-        <div class="input-row">
-          <Icon name="bank" />
-          <input
-            id="bank-account"
-            name="account"
-            type="text"
-            maxLength={40}
-            value={state.account}
-            placeholder={t(locale, 'form.accountPlaceholder')}
-            aria-describedby="bank-account-hint bank-account-status"
-            autocomplete="off"
-            spellcheck={false}
-            onInput={(event) =>
-              onChange({ account: (event.currentTarget as HTMLInputElement).value, error: null })
-            }
-          />
-        </div>
-        <p id="bank-account-hint" class="hint">
-          {t(locale, 'form.accountHint')}
+      <Field
+        id="bank-account"
+        name="account"
+        icon="bank"
+        label={t(locale, 'form.accountLabel')}
+        placeholder={t(locale, 'form.accountPlaceholder')}
+        value={state.account}
+        hint={
+          account.state === 'typing'
+            ? t(locale, 'validation.typingAccount', { count: account.count })
+            : t(locale, 'form.accountHint')
+        }
+        message={accountMessage(locale, account)}
+        clearLabel={t(locale, 'form.clearAccount')}
+        inputRef={accountRef}
+        onInput={(value) => {
+          setSettled((current) => ({ ...current, account: false }));
+          onChange({ account: value, error: null });
+        }}
+        onSettle={() => setSettled((current) => ({ ...current, account: true }))}
+      />
+      {comparable ? null : (
+        <p class="field-aside" role="status">
+          {t(locale, 'form.accountNotCompared')}
         </p>
-        <p id="bank-account-status" class="status-line" aria-live="polite">
-          {account ? (
-            <span class={account.valid ? 'badge badge-ok' : 'badge badge-stop'}>
-              {account.valid
-                ? t(locale, 'validation.accountValid')
-                : t(locale, 'validation.accountInvalid')}
-            </span>
-          ) : null}
-        </p>
-      </div>
+      )}
 
       <div class="widget-actions">
-        <button type="submit" class="btn btn-primary" disabled={!canSubmit}>
+        <button type="submit" class="btn btn-primary" aria-disabled={state.loading || undefined}>
           {state.loading ? t(locale, 'form.checking') : t(locale, 'form.submit')}
         </button>
         <button
           type="button"
           class="btn btn-ghost"
-          onClick={() => onChange({ query: SAMPLE_NIP, account: SAMPLE_ACCOUNT, error: null })}
+          onClick={() => {
+            setSettled({ query: true, account: true });
+            onChange({ query: SAMPLE_NIP, account: SAMPLE_ACCOUNT, error: null });
+          }}
         >
           {t(locale, 'form.tryExample')}
         </button>
-        <button
-          type="button"
-          class="btn btn-ghost"
-          onClick={() => onChange({ query: '', account: '', error: null })}
-        >
-          {t(locale, 'form.reset')}
-        </button>
       </div>
+      <p class="sr-only" role="status">
+        {state.loading ? t(locale, 'form.checking') : null}
+      </p>
 
       {state.error ? (
         <p class="form-error" role="alert">

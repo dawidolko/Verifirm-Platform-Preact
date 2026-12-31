@@ -6,6 +6,8 @@
  * validation, so the code is not an open proxy and cannot be pointed at another host.
  * Search terms and personal data are never logged. Natural persons are never
  * profiled: representatives, partners and home addresses are not read or returned.
+ * When the reader types a NIP, the white list gives the KRS number and KRS is asked by it. A payer
+ * the white list lists without a KRS number gets a KRS row that says it does not apply.
  * The same module runs inside the optional Worker and, for registers that answer web pages
  * (KRS, VAT white list, GLEIF), in the browser.
  */
@@ -180,7 +182,8 @@ async function runKrs(ctx: Context): Promise<Outcome> {
     );
   }
   if (!res.ok && res.status === 404) {
-    return { finding: finding(ctx, 'krs', 'not_found', 'not_found', { httpStatus: 404 }) };
+    const summary = ctx.identifier.kind === 'krs' ? 'not_found' : 'krs_number_unknown';
+    return { finding: finding(ctx, 'krs', 'not_found', summary, { httpStatus: 404 }) };
   }
   if (!res.ok) return unavailable(ctx, 'krs', res.status);
 
@@ -363,6 +366,16 @@ export async function queryRegisters(
       mergePatch(company, outcome.patch);
       timeline.push(...(outcome.events ?? []));
     }
+  }
+
+  const onWhiteList = registers.some(
+    (item) =>
+      item.source === 'vat_whitelist' &&
+      item.status !== 'error' &&
+      item.summary !== 'not_on_vat_list',
+  );
+  if (onWhiteList && !company.krs && !skip.has('krs')) {
+    registers.push(finding(ctx, 'krs', 'not_applicable', 'no_krs_number'));
   }
 
   for (const key of skip) {

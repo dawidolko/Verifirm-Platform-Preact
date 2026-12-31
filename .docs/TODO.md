@@ -2,6 +2,10 @@
 
 Work list for any coding agent or person. Read `AGENTS.md`, the README, [architecture](architecture.md), [data sources](data-sources.md) and [roadmap](roadmap.md) first. Tick a task only after its check passes.
 
+## State (2026-12-31, v0.5.0)
+
+The form explains wrong and unfinished numbers, results can be copied, home and the examples are shorter, the floating buttons keep off the text on phones. Details in the changelog.
+
 ## State (2026-12-02, v0.3.1)
 
 Reviewed and rebuilt; 0.3.1 adds Polish data dictionaries, photo headers on every page and card rails. Live on `https://verifirm.dawidolko.pl` (GitHub Pages, HTTPS). Prerendered Preact pages in PL and EN with English slugs, browser-direct lookups for the VAT white list, KRS and GLEIF, Hono Worker (not deployed), daily GLEIF snapshot, axe, overflow, crawl and unit tests.

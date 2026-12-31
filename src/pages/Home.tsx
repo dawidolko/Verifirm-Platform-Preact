@@ -1,30 +1,25 @@
 /*
- * Home page: hero with the search widget, result panel, how a check works, what each register
- * tells you (a card rail), live data status, a rail of example checks, FAQ and the support
- * call to action.
+ * Home page: hero with the search widget, result panel, how a check works, the list of registers
+ * with the way each one is reached, one example check per verdict, FAQ and the support call to
+ * action.
  */
 import { useRef, useState } from 'preact/hooks';
 import type { LookupResponse } from '../../worker/src/types';
 import {
   Faq,
   NextSteps,
-  Reveal,
+  RegisterList,
   SectionHeading,
   SidebarLayout,
-  SnapshotCard,
-  SourceStatus,
   SupportCta,
-  RegisterCard,
 } from '../components/Blocks';
-import { Carousel } from '../components/Carousel';
-import { ExampleCard } from '../components/ExampleCard';
+import { ExampleRow } from '../components/ExampleRow';
 import { Hero } from '../components/Hero';
 import { Icon, type IconName } from '../components/Icon';
 import { ResultPanel } from '../components/ResultPanel';
 import { SearchWidget, type WidgetState } from '../components/SearchWidget';
-import { EXAMPLE_CASES } from '../lib/examples';
+import { EXAMPLE_CASES, LEVELS, type ExampleCase } from '../lib/examples';
 import { LookupError, runLookup } from '../lib/lookup';
-import { REGISTERS } from '../lib/registers-info';
 import { t, type Locale, type MessageKey } from '../lib/i18n';
 import { pagePath } from '../lib/routes';
 import type { SectionItem } from '../components/SectionNav';
@@ -32,7 +27,6 @@ import type { SectionItem } from '../components/SectionNav';
 const SECTIONS: readonly SectionItem[] = [
   { id: 'how', key: 'sections.how' },
   { id: 'registers', key: 'sections.registers' },
-  { id: 'live', key: 'sections.live' },
   { id: 'examples', key: 'sections.examples' },
   { id: 'faq', key: 'sections.faq' },
 ];
@@ -43,6 +37,10 @@ const STEPS: readonly { id: string; icon: IconName }[] = [
   { id: 'decide', icon: 'shield' },
 ];
 
+const TEASER_CASES = LEVELS.map((level) =>
+  EXAMPLE_CASES.find((example) => example.level === level),
+).filter((example): example is ExampleCase => example !== undefined);
+
 export function Home({ locale }: { locale: Locale }) {
   const [state, setState] = useState<WidgetState>({
     query: '',
@@ -50,7 +48,9 @@ export function Home({ locale }: { locale: Locale }) {
     loading: false,
     error: null,
   });
-  const [result, setResult] = useState<LookupResponse | null>(null);
+  const [result, setResult] = useState<{ data: LookupResponse; accountGiven: boolean } | null>(
+    null,
+  );
   const resultRef = useRef<HTMLElement | null>(null);
   const controller = useRef<AbortController | null>(null);
 
@@ -66,7 +66,7 @@ export function Home({ locale }: { locale: Locale }) {
     setResult(null);
     try {
       const payload = await runLookup(state.query, state.account, abort.signal);
-      setResult(payload);
+      setResult({ data: payload, accountGiven: state.account.trim() !== '' });
       patch({ loading: false });
       window.requestAnimationFrame(() => {
         resultRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
@@ -85,6 +85,15 @@ export function Home({ locale }: { locale: Locale }) {
     }
   }
 
+  function startAgain() {
+    patch({ query: '', account: '', error: null });
+    setResult(null);
+    window.requestAnimationFrame(() => {
+      document.getElementById('verify')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+      document.getElementById('company-id')?.focus({ preventScroll: true });
+    });
+  }
+
   return (
     <>
       <Hero
@@ -98,7 +107,12 @@ export function Home({ locale }: { locale: Locale }) {
             <h2 id="result-title" class="sr-only">
               {t(locale, 'result.title')}
             </h2>
-            <ResultPanel locale={locale} result={result} />
+            <ResultPanel
+              locale={locale}
+              result={result.data}
+              accountGiven={result.accountGiven}
+              onAgain={startAgain}
+            />
           </div>
         </section>
       ) : null}
@@ -108,15 +122,13 @@ export function Home({ locale }: { locale: Locale }) {
           <SectionHeading id="how" title={t(locale, 'how.title')} lead={t(locale, 'how.lead')} />
           <ol class="steps">
             {STEPS.map((step, index) => (
-              <li key={step.id}>
-                <Reveal delay={index} class="card step-card">
-                  <span class="step-number" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <Icon name={step.icon} size={26} />
-                  <h3>{t(locale, `how.${step.id}.title` as MessageKey)}</h3>
-                  <p>{t(locale, `how.${step.id}.text` as MessageKey)}</p>
-                </Reveal>
+              <li key={step.id} class="card step-card">
+                <span class="step-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <Icon name={step.icon} size={26} />
+                <h3>{t(locale, `how.${step.id}.title` as MessageKey)}</h3>
+                <p>{t(locale, `how.${step.id}.text` as MessageKey)}</p>
               </li>
             ))}
           </ol>
@@ -134,25 +146,11 @@ export function Home({ locale }: { locale: Locale }) {
             title={t(locale, 'regs.title')}
             lead={t(locale, 'regs.lead')}
           />
-          <Carousel locale={locale} label={t(locale, 'regs.cardsLabel')}>
-            {REGISTERS.map((info) => (
-              <li key={info.id}>
-                <RegisterCard locale={locale} info={info} />
-              </li>
-            ))}
-          </Carousel>
-        </section>
-
-        <section id="live" class="section" aria-labelledby="live-title">
-          <SectionHeading id="live" title={t(locale, 'live.title')} lead={t(locale, 'live.lead')} />
-          <div class="two-col">
-            <Reveal>
-              <SnapshotCard locale={locale} />
-            </Reveal>
-            <Reveal delay={1}>
-              <SourceStatus locale={locale} />
-            </Reveal>
-          </div>
+          <RegisterList locale={locale} />
+          <p class="source-line" id="live">
+            <Icon name="info" size={18} />
+            <span>{t(locale, 'live.statusNote')}</span>
+          </p>
         </section>
 
         <section id="examples" class="section" aria-labelledby="examples-title">
@@ -161,13 +159,11 @@ export function Home({ locale }: { locale: Locale }) {
             title={t(locale, 'examplesTeaser.title')}
             lead={t(locale, 'examplesTeaser.lead')}
           />
-          <Carousel locale={locale} label={t(locale, 'examplesTeaser.cardsLabel')} wide>
-            {EXAMPLE_CASES.map((example) => (
-              <li key={example.id}>
-                <ExampleCard locale={locale} example={example} />
-              </li>
+          <ul class="case-list">
+            {TEASER_CASES.map((example) => (
+              <ExampleRow key={example.id} locale={locale} example={example} />
             ))}
-          </Carousel>
+          </ul>
           <p class="section-link">
             <a class="link-arrow" href={pagePath(locale, 'examples')}>
               {t(locale, 'examplesTeaser.more')}
